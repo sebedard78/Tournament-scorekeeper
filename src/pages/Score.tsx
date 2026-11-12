@@ -1,0 +1,806 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import { Link } from "react-router-dom";
+import {
+  CALLED_SCORES,
+  addScore,
+  approveGame,
+  attempt,
+  changeFrame,
+  classCourts,
+  courtGames,
+  eventClasses,
+  startGame,
+  undoLastScore,
+  type CourtGame,
+  type EventClass,
+  type Frame,
+  type GamePair,
+} from "../lib/eshoe";
+import { EMPTY_SLOT, loadedGames, readSlots, saveSlot, type Slot } from "../lib/slots";
+import { isConfigured, loadSettings, panelCount } from "../lib/settings";
+
+const message = (failure: unknown) =>
+  failure instanceof Error ? failure.message : String(failure);
+
+/** eShoe's ringer percentage: ringers pitched over shoes pitched. */
+const ringPercent = (ringers: number, shoes: number) =>
+  shoes > 0 ? `${((ringers / shoes) * 100).toFixed(1)}%` : "—";
+
+/**
+ * What the ten buttons will do when pressed: score the selected player, or
+ * replace an existing frame's call.
+ */
+type Target =
+  | { kind: "player"; playerId: number }
+  | { kind: "frame"; frameId: number; playerId: number; frameNumber: number };
+
+/**
+ * Score entry: two games side by side, each with its own picker and scoresheet
+ * but only one set of the ten calls.
+ *
+ * To score, click the player on that panel and then the call — the buttons act
+ * on the player who is selected, so twenty calls fit where forty used to. Click
+ * a row of the scoresheet as well and the same buttons replace that frame.
+ *
+ * All arithmetic is the server's: every press sends a call and renders the game
+ * that comes back.
+ */
+export default function Score() {
+  const settings = useMemo(() => loadSettings(), []);
+  const configured = isConfigured(settings);
+
+  const [classes, setClasses] = useState<EventClass[]>([]);
+  const [problem, setProblem] = useState<string | null>(null);
+  const [round, setRound] = useState(0);
+
+  useEffect(() => {
+    if (!configured) return;
+    let cancelled = false;
+    setProblem(null);
+    eventClasses(settings.eventId.trim())
+      .then((list) => {
+        if (!cancelled) setClasses(list);
+      })
+      .catch((failure) => {
+        if (!cancelled) setProblem(message(failure));
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [configured, settings.eventId, round]);
+
+  if (!configured) {
+    return (
+      <div className="notice">
+        <p>No tournament is set up yet.</p>
+        <Link className="button button-primary" to="/">
+          Open System Setup
+        </Link>
+      </div>
+    );
+  }
+
+  // Setup decides whether one game or two are being scored.
+  const panels = panelCount(settings);
+
+  return (
+    <div
+      className={
+        panels === 2 ? "score-screen score-screen-pair" : "score-screen score-screen-single"
+      }
+    >
+      {problem ? (
+        <p className="reply reply-bad score-problem">
+          {problem}
+          <button
+            type="button"
+            className="button button-tiny"
+            onClick={() => setRound((current) => current + 1)}
+          >
+            Retry
+          </button>
+        </p>
+      ) : null}
+      {Array.from({ length: panels }, (_, index) => (
+        <GamePanel
+          key={index}
+          index={index}
+          classes={classes}
+          eventId={settings.eventId.trim()}
+        />
+      ))}
+    </div>
+  );
+}
+
+function GamePanel({
+  index,
+  classes,
+  eventId,
+}: {
+  index: number;
+  classes: EventClass[];
+  eventId: string;
+}) {
+  const memory = useRef<Slot>(readSlots()[index] ?? { ...EMPTY_SLOT });
+
+  const [classId, setClassId] = useState<number | null>(memory.current.classId);
+  const [courts, setCourts] = useState<number[]>([]);
+  const [court, setCourt] = useState<number | null>(memory.current.court);
+  const [draw, setDraw] = useState<CourtGame[]>([]);
+  const [gameId, setGameId] = useState<number | null>(memory.current.gameId);
+
+  const [pair, setPair] = useState<GamePair | null>(null);
+  const [target, setTarget] = useState<Target | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [listError, setListError] = useState<string | null>(null);
+  const [round, setRound] = useState(0);
+  const [confirmApprove, setConfirmApprove] = useState(false);
+  const [hint, setHint] = useState<string | null>(null);
+
+  // The scoresheet follows the game: the newest frame is always in view.
+  const sheetRef = useRef<HTMLDivElement | null>(null);
+  const sheetPinned = useRef(true);
+  const sectionRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    const restore = () => {
+      document.body.classList.remove("printing-one");
+      sectionRef.current?.classList.remove("print-only");
+    };
+    window.addEventListener("afterprint", restore);
+    return () => window.removeEventListener("afterprint", restore);
+  }, []);
+
+  // Pick up the game this panel had when the scorekeeper last left the screen —
+  // including after a trip to the scoreboard and back, where the component is
+  // mounted again from scratch.
+  useEffect(() => {
+    const stored = memory.current;
+    if (!stored.gameId || !stored.gameGUID) return;
+    let cancelled = false;
+    setLoading(true);
+    attempt(() => startGame(stored.gameId as number, stored.gameGUID as string))
+      .then((game) => {
+        if (cancelled) return;
+        setPair(game);
+        // Restoring a panel must not arm anyone either.
+        setTarget(null);
+      })
+      .catch((failure) => {
+        if (!cancelled) setError(message(failure));
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+    // Once per panel mount; `memory` never changes.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    const previous = readSlots()[index] ?? EMPTY_SLOT;
+    saveSlot(index, {
+      classId,
+      court,
+      gameId,
+      gameGUID: pair?.gameGUID ?? previous.gameGUID,
+    });
+  }, [index, classId, court, gameId, pair?.gameGUID]);
+
+  useEffect(() => {
+    if (classes.length === 0) return;
+    setClassId((current) => current ?? classes[0].eventClassId);
+  }, [classes]);
+
+  useEffect(() => {
+    if (classId === null) return;
+    let cancelled = false;
+    setCourts([]);
+    setCourt(null);
+    setDraw([]);
+    setGameId(null);
+    setListError(null);
+    classCourts(classId)
+      .then((list) => {
+        if (cancelled) return;
+        setCourts(list);
+        setCourt(list[0] ?? null);
+      })
+      .catch((failure) => {
+        if (!cancelled) setListError(`Courts: ${message(failure)}`);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [classId, round]);
+
+  useEffect(() => {
+    if (classId === null || court === null) return;
+    let cancelled = false;
+    setDraw([]);
+    setGameId(null);
+    setListError(null);
+    courtGames(classId, court)
+      .then((list) => {
+        if (cancelled) return;
+        setDraw(list);
+        setGameId(list[0]?.gameId ?? null);
+      })
+      .catch((failure) => {
+        if (!cancelled) setListError(`Games: ${message(failure)}`);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [classId, court, round]);
+
+  const load = async () => {
+    const entry = draw.find((game) => game.gameId === gameId);
+    if (!entry) return;
+    setLoading(true);
+    setError(null);
+    setConfirmApprove(false);
+    try {
+      const game = await attempt(() => startGame(entry.gameId, entry.gameGUID));
+      setPair(game);
+      // Nobody is selected until the scorekeeper picks a player. Every call
+      // button stays dead until then, so a stray press cannot score anyone.
+      setTarget(null);
+      setHint(null);
+    } catch (failure) {
+      setError(message(failure));
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const submit = async (call: (game: GamePair) => Promise<GamePair>) => {
+    if (!pair) return false;
+    setBusy(true);
+    setError(null);
+    try {
+      setPair(await call(pair));
+      return true;
+    } catch (failure) {
+      setError(message(failure));
+      return false;
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const press = async (calledScore: number) => {
+    if (!pair || !target || busy || pair.approved) return;
+    const chosen = target;
+    const ok = await submit((game) =>
+      chosen.kind === "frame"
+        ? changeFrame(game, chosen.frameId, chosen.playerId, calledScore)
+        : addScore(game, chosen.playerId, calledScore),
+    );
+    // The player is deselected after every call that lands, so the next score
+    // is always a deliberate choice instead of inheriting the last one.
+    if (ok) setTarget(null);
+  };
+
+  const approve = async () => {
+    if (!pair) return;
+    if (!confirmApprove) {
+      setConfirmApprove(true);
+      return;
+    }
+    setConfirmApprove(false);
+    setBusy(true);
+    setError(null);
+    try {
+      await approveGame(pair);
+      setPair({ ...pair, approved: true });
+    } catch (failure) {
+      setError(message(failure));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const close = () => {
+    setPair(null);
+    setTarget(null);
+    setHint(null);
+    setError(null);
+    setConfirmApprove(false);
+  };
+
+  const frames = useMemo(
+    () => [...(pair?.frames ?? [])].sort((a, b) => a.frameId - b.frameId),
+    [pair],
+  );
+
+  // Keep the newest frame in view. The sheet stays pinned to the bottom while
+  // the scorekeeper has not scrolled up, and re-flows (a picker opening, the
+  // phone turning) do not push the latest frame out of sight.
+  useEffect(() => {
+    const sheet = sheetRef.current;
+    if (!sheet) return undefined;
+
+    const toBottom = () => {
+      sheet.scrollTop = sheet.scrollHeight;
+    };
+    const onScroll = () => {
+      sheetPinned.current =
+        sheet.scrollHeight - sheet.clientHeight - sheet.scrollTop < 24;
+    };
+
+    sheet.addEventListener("scroll", onScroll, { passive: true });
+
+    // The address bar and the on-screen keyboard resize this element dozens of
+    // times while they animate. Re-pinning on every one of those would mean a
+    // layout read and write per frame, so coalesce them and skip the noise.
+    let lastHeight = sheet.clientHeight;
+    let queued = 0;
+    const observer = new ResizeObserver(() => {
+      if (queued) return;
+      queued = requestAnimationFrame(() => {
+        queued = 0;
+        const height = sheet.clientHeight;
+        if (Math.abs(height - lastHeight) < 2) return;
+        lastHeight = height;
+        if (sheetPinned.current) toBottom();
+      });
+    });
+    observer.observe(sheet);
+
+    return () => {
+      if (queued) cancelAnimationFrame(queued);
+      sheet.removeEventListener("scroll", onScroll);
+      observer.disconnect();
+    };
+  }, []);
+
+  useEffect(() => {
+    const sheet = sheetRef.current;
+    if (sheet && sheetPinned.current) sheet.scrollTop = sheet.scrollHeight;
+  }, [frames.length, pair?.gameId]);
+
+  const nameOf = (playerId: number) =>
+    playerId === pair?.p1PlayerId ? pair.p1FullName : (pair?.p2FullName ?? "");
+
+  const selectFrame = (frame: Frame, frameNumber: number) => {
+    if (!pair) return;
+    if (!target) {
+      // A frame belongs to one of the two players, so replacing one needs a
+      // player chosen first — guessing p1 is exactly how wrong calls happen.
+      setHint("Pick a player first, then tap the frame to replace.");
+      return;
+    }
+    setTarget({ kind: "frame", frameId: frame.frameId, playerId: target.playerId, frameNumber });
+    setHint(null);
+  };
+
+  const targetText =
+    hint ??
+    (!target
+      ? "Pick a player, then a call."
+      : target.kind === "frame"
+        ? `Frame ${target.frameNumber} · ${nameOf(target.playerId)} — a call replaces it.`
+        : `Scoring ${nameOf(target.playerId)}`);
+
+  // Both loaded games travel to the scoreboard, so it shows the two games being
+  // scored rather than guessing at a court's current game.
+  const boardHref = (() => {
+    const games = loadedGames();
+    if (pair?.gameGUID && !games.some((entry) => entry.gameId === pair.gameId)) {
+      games.push({ gameId: pair.gameId, gameGUID: pair.gameGUID });
+    }
+    if (games.length === 0) return "/display";
+    return `/display?${games.map((entry) => `game=${entry.gameId}:${entry.gameGUID}`).join("&")}`;
+  })();
+
+  // Printing a panel marks it so the print stylesheet can hide the other one:
+  // one button, one scoresheet on paper.
+  const printOnlyThis = () => {
+    const panel = sectionRef.current;
+    if (!panel) return;
+    panel.classList.add("print-only");
+    document.body.classList.add("printing-one");
+    window.print();
+    window.setTimeout(() => {
+      document.body.classList.remove("printing-one");
+      panel.classList.remove("print-only");
+    }, 5000);
+  };
+
+  return (
+    <section
+      ref={sectionRef}
+      className={pair ? "game-panel" : "game-panel game-panel-empty"}
+    >
+      <header className="game-head">
+        <div className="game-picker">
+          <Picker
+            caption="Class"
+            name={`Game ${index + 1} class`}
+            placeholder="Class"
+            value={classId === null ? "" : String(classId)}
+            options={classes.map((entry) => ({
+              value: String(entry.eventClassId),
+              label: `${entry.classCode} — ${entry.classDescription}`,
+            }))}
+            onPick={(value) => setClassId(Number(value))}
+          />
+
+          <Picker
+            caption="Court"
+            name={`Game ${index + 1} court`}
+            placeholder="Court"
+            value={court === null ? "" : String(court)}
+            options={courts.map((entry) => ({
+              value: String(entry),
+              label: `Court ${entry}`,
+            }))}
+            onPick={(value) => setCourt(Number(value))}
+          />
+
+          <Picker
+            caption="Game"
+            name={`Game ${index + 1} game`}
+            placeholder="Game"
+            value={gameId === null ? "" : String(gameId)}
+            options={draw.map((entry) => ({
+              value: String(entry.gameId),
+              label: `Game ${entry.game}`,
+            }))}
+            onPick={(value) => setGameId(Number(value))}
+          />
+
+          <button
+            type="button"
+            className="button button-primary"
+            onClick={() => void load()}
+            disabled={loading || gameId === null}
+          >
+            {loading ? "Loading…" : "Load"}
+          </button>
+
+          {pair ? (
+            <button type="button" className="button" onClick={close}>
+              Close
+            </button>
+          ) : null}
+        </div>
+
+        <span className="game-summary">
+          {pair
+            ? `${pair.classCode} · Game ${pair.game} · Court ${pair.court}${
+                pair.approved ? " · Approved" : ""
+              }`
+            : "Pick the class, court and game, then press Load."}
+        </span>
+      </header>
+
+      {listError ? (
+        <p className="reply reply-bad panel-reply">
+          {listError}
+          <button
+            type="button"
+            className="button button-tiny"
+            onClick={() => setRound((current) => current + 1)}
+          >
+            Retry
+          </button>
+        </p>
+      ) : null}
+
+      {error ? (
+        <p className="reply reply-bad panel-reply">
+          {error}
+          {pair ? " — press the call again if the score did not go through." : ""}
+        </p>
+      ) : null}
+
+      {pair ? (
+        <>
+          <div className="game-players">
+            <PlayerButton
+              name={pair.p1FullName}
+              points={pair.p1Points}
+              ringers={pair.p1Ringers}
+              shoes={pair.p1Shoes}
+              handicap={pair.p1Handicap}
+              forfeit={pair.p1Forfeit}
+              leading={pair.p1Points > pair.p2Points}
+              active={target?.playerId === pair.p1PlayerId}
+              onPick={() => {
+                setHint(null);
+                setTarget({ kind: "player", playerId: pair.p1PlayerId });
+              }}
+            />
+            <PlayerButton
+              name={pair.p2FullName}
+              points={pair.p2Points}
+              ringers={pair.p2Ringers}
+              shoes={pair.p2Shoes}
+              handicap={pair.p2Handicap}
+              forfeit={pair.p2Forfeit}
+              leading={pair.p2Points > pair.p1Points}
+              active={target?.playerId === pair.p2PlayerId}
+              onPick={() => {
+                setHint(null);
+                setTarget({ kind: "player", playerId: pair.p2PlayerId });
+              }}
+            />
+          </div>
+
+          <div className="call-grid">
+            {CALLED_SCORES.map((call) => (
+              <button
+                key={call.value}
+                type="button"
+                className="call-button"
+                disabled={!target || busy || pair.approved}
+                onClick={() => void press(call.value)}
+              >
+                {call.label}
+              </button>
+            ))}
+          </div>
+
+          <p className={target ? "score-target" : "score-target score-target-warn"}>
+            {targetText}
+            {target?.kind === "frame" ? (
+              <button
+                type="button"
+                className="button button-tiny"
+                onClick={() => setTarget({ kind: "player", playerId: target.playerId })}
+              >
+                Cancel Edit
+              </button>
+            ) : null}
+          </p>
+
+          <div className="panel-actions">
+            <button
+              type="button"
+              className="button"
+              disabled={busy || pair.approved}
+              onClick={() => void submit((game) => undoLastScore(game))}
+            >
+              Undo Last Score
+            </button>
+            <button
+              type="button"
+              className="button"
+              disabled={busy}
+              onClick={() => void submit((game) => startGame(game.gameId, game.gameGUID))}
+            >
+              Reload Game
+            </button>
+            <button
+              type="button"
+              className={confirmApprove ? "button button-warn" : "button"}
+              disabled={busy || pair.approved}
+              onClick={() => void approve()}
+            >
+              {pair.approved
+                ? "Game Approved"
+                : confirmApprove
+                  ? "Confirm Approve Game"
+                  : "Approve Game"}
+            </button>
+            <button type="button" className="button" onClick={printOnlyThis}>
+              <span className="label-long">Print Scoresheet</span>
+              <span className="label-short">Print</span>
+            </button>
+
+            <Link className="button" to={boardHref}>
+              <span className="label-long">Show On Scoreboard</span>
+              <span className="label-short">Scoreboard</span>
+            </Link>
+          </div>
+
+          {/* Only on paper: tells the printed sheet which game it is. */}
+          <div className="print-head">
+            <h1>Scoresheet</h1>
+            <p>
+              Event {eventId} · {pair.classCode} · Game {pair.game} · Court {pair.court}
+              {pair.approved ? " · Approved" : ""}
+            </p>
+          </div>
+
+          {/* The Windows scoresheet: left player, the shoes they have pitched,
+              then the right player. No frame numbers and no names. */}
+          <div className="scoresheet">
+            <div className="scoresheet-scroll" ref={sheetRef}>
+              {frames.length === 0 ? (
+                <p className="scoresheet-empty">No frames yet.</p>
+              ) : (
+                <table className="sheet">
+                  <thead>
+                    {/* Paper only: each player's name sits over their own
+                        columns — left over the left half, right over the right. */}
+                    <tr className="sheet-names">
+                      <th colSpan={4}>
+                        {pair.p1FullName}
+                        {pair.p1Handicap ? ` (Hcp ${pair.p1Handicap})` : ""}
+                      </th>
+                      <th colSpan={3}>
+                        {pair.p2FullName}
+                        {pair.p2Handicap ? ` (Hcp ${pair.p2Handicap})` : ""}
+                      </th>
+                    </tr>
+                    <tr>
+                      <th>Rngrs</th>
+                      <th>Pts</th>
+                      <th>Score</th>
+                      <th>Shoes</th>
+                      <th>Rngrs</th>
+                      <th>Pts</th>
+                      <th>Score</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {frames.map((frame, frameIndex) => {
+                      const selected =
+                        target?.kind === "frame" && target.frameId === frame.frameId;
+                      const tone = frameIndex % 2 === 0 ? "sheet-peach" : "sheet-green";
+                      return (
+                        <tr
+                          key={frame.frameId}
+                          className={selected ? `${tone} sheet-selected` : tone}
+                          onClick={() => selectFrame(frame, frameIndex + 1)}
+                        >
+                          <td>{frame.p1Ringers || "-"}</td>
+                          <td>{frame.p1Points}</td>
+                          <td>{frame.p1Score}</td>
+                          <td>{frame.shoes}</td>
+                          <td>{frame.p2Ringers || "-"}</td>
+                          <td>{frame.p2Points}</td>
+                          <td>{frame.p2Score}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                  {/* Paper only: the game's own ringer totals, not a recount. */}
+                  <tfoot className="sheet-totals">
+                    <tr>
+                      <td colSpan={4}>
+                        Ringers {pair.p1Ringers} · Ring %{" "}
+                        {ringPercent(pair.p1Ringers, pair.p1Shoes)}
+                      </td>
+                      <td colSpan={3}>
+                        Ringers {pair.p2Ringers} · Ring %{" "}
+                        {ringPercent(pair.p2Ringers, pair.p2Shoes)}
+                      </td>
+                    </tr>
+                  </tfoot>
+                </table>
+              )}
+            </div>
+          </div>
+        </>
+      ) : (
+        <p className="panel-empty">
+          {loading ? "Loading this game…" : "Nothing loaded in this panel yet."}
+        </p>
+      )}
+    </section>
+  );
+}
+
+type PickOption = { value: string; label: string };
+
+/**
+ * A picker drawn in the page rather than the browser's own dropdown.
+ *
+ * A native `<select>` only works where the platform popup is allowed to open —
+ * inside an embedded preview it often is not — and it cannot be given a proper
+ * tap target. This opens a list of buttons instead, so choosing a class, court
+ * or game works everywhere.
+ */
+function Picker({
+  caption,
+  name,
+  placeholder,
+  value,
+  options,
+  onPick,
+}: {
+  caption: string;
+  name: string;
+  placeholder: string;
+  value: string;
+  options: PickOption[];
+  onPick: (value: string) => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const chosen = options.find((option) => option.value === value);
+
+  return (
+    <div className="picker">
+      <span className="picker-caption">{caption}</span>
+      <button
+        type="button"
+        className={open ? "picker-button picker-button-open" : "picker-button"}
+        aria-label={name}
+        aria-expanded={open}
+        onClick={() => setOpen((current) => !current)}
+      >
+        <span className="picker-value">{chosen ? chosen.label : placeholder}</span>
+        <span className="picker-caret">▾</span>
+      </button>
+
+      {open ? (
+        <>
+          <div className="picker-backdrop" onClick={() => setOpen(false)} />
+          <div className="picker-menu" role="listbox" aria-label={name}>
+            {options.length === 0 ? (
+              <p className="picker-empty">Nothing to choose yet.</p>
+            ) : (
+              options.map((option) => (
+                <button
+                  key={option.value}
+                  type="button"
+                  role="option"
+                  aria-selected={option.value === value}
+                  className={
+                    option.value === value
+                      ? "picker-item picker-item-active"
+                      : "picker-item"
+                  }
+                  onClick={() => {
+                    onPick(option.value);
+                    setOpen(false);
+                  }}
+                >
+                  {option.label}
+                </button>
+              ))
+            )}
+          </div>
+        </>
+      ) : null}
+    </div>
+  );
+}
+
+function PlayerButton({
+  name,
+  points,
+  ringers,
+  shoes,
+  handicap,
+  forfeit,
+  leading,
+  active,
+  onPick,
+}: {
+  name: string;
+  points: number;
+  ringers: number;
+  shoes: number;
+  handicap: number;
+  forfeit: boolean;
+  leading: boolean;
+  active: boolean;
+  onPick: () => void;
+}) {
+  const state = active ? "game-player game-player-active" : "game-player";
+  return (
+    <button
+      type="button"
+      className={leading ? `${state} game-player-leading` : state}
+      onClick={onPick}
+      aria-pressed={active}
+    >
+      <span className="gp-name">{name}</span>
+      <span className="gp-points">{forfeit ? "FF" : points}</span>
+      <span className="gp-meta">
+        Shoes {shoes} · Ringers {ringers}
+        {handicap ? ` · Hcp ${handicap}` : ""}
+      </span>
+    </button>
+  );
+}

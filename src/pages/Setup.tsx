@@ -1,0 +1,232 @@
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
+import { eventClasses, testConnection } from "../lib/eshoe";
+import {
+  DEFAULT_SETTINGS,
+  PANEL_CHOICES,
+  SCOREBOARD_MODES,
+  isConfigured,
+  loadSettings,
+  saveSettings,
+  type RingerSettings,
+} from "../lib/settings";
+
+type Result = { ok: boolean; message: string } | null;
+
+/**
+ * The Windows client's System Setup dialog: the tournament number and its API
+ * token, a button that asks eShoe whether the pair is accepted, and the
+ * display options it needs to render a scoreboard.
+ */
+export default function Setup() {
+  const navigate = useNavigate();
+  const [settings, setSettings] = useState<RingerSettings>(() => loadSettings());
+  const [result, setResult] = useState<Result>(null);
+  const [classes, setClasses] = useState<number | null>(null);
+  const [checking, setChecking] = useState(false);
+  const [saved, setSaved] = useState(false);
+
+  const update = (patch: Partial<RingerSettings>) => {
+    setSettings((current) => ({ ...current, ...patch }));
+    setSaved(false);
+  };
+
+  const check = async () => {
+    setChecking(true);
+    setResult(null);
+    setClasses(null);
+    try {
+      const answer = await testConnection(
+        settings.eventId.trim(),
+        settings.token.trim(),
+      );
+      setResult(answer);
+      if (answer.ok) {
+        const list = await eventClasses(settings.eventId.trim());
+        setClasses(list.length);
+      }
+    } catch (failure) {
+      setResult({
+        ok: false,
+        message: failure instanceof Error ? failure.message : String(failure),
+      });
+    } finally {
+      setChecking(false);
+    }
+  };
+
+  const save = () => {
+    saveSettings({ ...settings, eventId: settings.eventId.trim(), token: settings.token.trim() });
+    setSaved(true);
+  };
+
+  const saveAndScore = () => {
+    save();
+    navigate("/score");
+  };
+
+  return (
+    <div className="dialog">
+      <div className="dialog-title">System Setup</div>
+
+      <div className="dialog-body">
+        <div className="tabs">
+          <span className="tab tab-active">URL options</span>
+        </div>
+
+        <div className="field-row">
+          <label htmlFor="eventId">Tournament #</label>
+          <div className="field-control">
+            <input
+              id="eventId"
+              inputMode="numeric"
+              value={settings.eventId}
+              onChange={(event) => update({ eventId: event.target.value })}
+              placeholder="e.g. 1326027"
+            />
+            <button
+              type="button"
+              className="button"
+              onClick={check}
+              disabled={checking || !isConfigured(settings)}
+            >
+              {checking ? "Checking…" : "Check eShoe Connection"}
+            </button>
+          </div>
+        </div>
+
+        <div className="field-row">
+          <label htmlFor="token">Token</label>
+          <div className="field-control">
+            <input
+              id="token"
+              value={settings.token}
+              onChange={(event) => update({ token: event.target.value })}
+              placeholder="Event API token"
+              autoComplete="off"
+              spellCheck={false}
+            />
+          </div>
+        </div>
+
+        {result ? (
+          <p className={result.ok ? "reply reply-ok" : "reply reply-bad"}>
+            {result.message}
+            {result.ok && classes !== null
+              ? ` — ${classes} class${classes === 1 ? "" : "es"} found on this event.`
+              : ""}
+          </p>
+        ) : null}
+
+        <div className="field-row">
+          <label htmlFor="scorekeeper">Scorekeeper</label>
+          <div className="field-control">
+            <input
+              id="scorekeeper"
+              value={settings.scorekeeper}
+              onChange={(event) => update({ scorekeeper: event.target.value })}
+              placeholder="Your name, shown on the display"
+            />
+          </div>
+        </div>
+
+        <div className="field-row">
+          <label htmlFor="mode">Mode</label>
+          <div className="field-control">
+            <select
+              id="mode"
+              value={settings.mode}
+              onChange={(event) => update({ mode: event.target.value })}
+            >
+              {SCOREBOARD_MODES.map((mode) => (
+                <option key={mode.id} value={mode.id}>
+                  {mode.label}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        <div className="field-row">
+          <label htmlFor="panels">Games Being Scored</label>
+          <div className="field-control" id="panels">
+            {PANEL_CHOICES.map((choice) => (
+              <button
+                key={choice.id}
+                type="button"
+                className={
+                  settings.panels === choice.id
+                    ? "button button-primary"
+                    : "button"
+                }
+                aria-pressed={settings.panels === choice.id}
+                onClick={() => update({ panels: choice.id })}
+              >
+                {choice.label}
+              </button>
+            ))}
+            <span className="hint">
+              {settings.panels === "1"
+                ? "One panel with one set of calls."
+                : "Two panels, one set of calls each."}
+            </span>
+          </div>
+        </div>
+
+        <div className="field-row">
+          <label htmlFor="panelSize">Score Panel Size</label>
+          <div className="field-control">
+            <input
+              id="panelSize"
+              inputMode="numeric"
+              value={settings.panelSize}
+              onChange={(event) => update({ panelSize: event.target.value })}
+              className="input-short"
+            />
+            <span className="hint">20 to 80</span>
+          </div>
+        </div>
+
+        <div className="field-row">
+          <label htmlFor="fontSize">Panel Font Size</label>
+          <div className="field-control">
+            <input
+              id="fontSize"
+              inputMode="numeric"
+              value={settings.fontSize}
+              onChange={(event) => update({ fontSize: event.target.value })}
+              className="input-short"
+            />
+            <span className="hint">Size of the player names on the display</span>
+          </div>
+        </div>
+
+        <p className="dialog-note">
+          The token is only used for the connection check; eShoe authorises
+          scoring with each game's GUID. It is stored on this device only.
+        </p>
+      </div>
+
+      <div className="dialog-buttons">
+        <button type="button" className="button button-primary" onClick={saveAndScore} disabled={!isConfigured(settings)}>
+          OK
+        </button>
+        <button
+          type="button"
+          className="button"
+          onClick={() => {
+            setSettings({ ...DEFAULT_SETTINGS });
+            setResult(null);
+            setClasses(null);
+            setSaved(false);
+          }}
+        >
+          Cancel
+        </button>
+        <span className="dialog-saved">
+          {saved ? "Saved on this device." : ""}
+        </span>
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,1721 @@
+/* A scorekeeper's screen, not a document: the page is one window tall and the
+   only thing that ever scrolls is the scoresheet (plus long lists like the
+   leaderboard, which scroll inside their own panel). */
+
+:root {
+  --bg: #eceff3;
+  --panel: #f7f8fa;
+  --line: #b9c0c9;
+  --line-soft: #d5dae1;
+  --ink: #1c2229;
+  --muted: #5d6773;
+  --accent: #8a3b12;
+  --accent-soft: #f3e6dd;
+  --ok: #1f6b3a;
+  --bad: #a11b1b;
+  --shadow: 0 1px 0 #fff inset, 0 1px 3px rgb(20 30 40 / 12%);
+  font-family: "Segoe UI", Tahoma, system-ui, sans-serif;
+  color: var(--ink);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  overflow: hidden;
+  background: var(--bg);
+}
+
+/* ---- app shell ---- */
+
+.app {
+  display: flex;
+  /* Percentages, not dvh: a dynamic viewport height is recomputed on every
+     frame while the address bar or the on-screen keyboard animates, which
+     re-lays-out every panel and makes moving between screens feel choppy. */
+  height: 100%;
+  min-height: 0;
+  flex-direction: column;
+}
+
+.app-bar {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.15rem 0.8rem;
+  padding: 0.4rem 0.7rem;
+  border-bottom: 1px solid var(--line);
+  background: linear-gradient(#fbfcfd, #e6eaf0);
+}
+
+.app-name {
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.app-sub {
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+
+.app-nav {
+  display: flex;
+  gap: 0.2rem;
+  margin-left: auto;
+}
+
+.nav-link {
+  padding: 0.2rem 0.5rem;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  color: var(--ink);
+  font-size: 0.76rem;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.nav-link:hover {
+  border-color: var(--line);
+  background: #fff;
+}
+
+.nav-link-active {
+  border-color: var(--line);
+  background: #fff;
+  font-weight: 600;
+}
+
+.app-status {
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+
+.app-body {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  flex-direction: column;
+  padding: 0.5rem;
+  overflow: hidden;
+}
+
+.app-body > * {
+  min-height: 0;
+}
+
+.app-body-wide {
+  padding: 0;
+}
+
+/* ---- controls ---- */
+
+.button {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  min-height: 1.75rem;
+  padding: 0.15rem 0.6rem;
+  border: 1px solid #9aa3ae;
+  border-radius: 2px;
+  background: linear-gradient(#fdfdfe, #e8ecf1);
+  box-shadow: var(--shadow);
+  color: var(--ink);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.76rem;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.button:hover:not(:disabled) {
+  border-color: #6d7783;
+}
+
+.button:active:not(:disabled) {
+  background: #dfe4ea;
+}
+
+.button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+.button-primary {
+  border-color: #7a3a16;
+  background: linear-gradient(#a34b1c, #85390f);
+  color: #fff;
+  font-weight: 600;
+}
+
+.button-primary:hover:not(:disabled) {
+  border-color: #5e2a0d;
+}
+
+.button-warn {
+  border-color: #9a6a00;
+  background: linear-gradient(#f6d67c, #e4b93f);
+  font-weight: 600;
+}
+
+.button-tiny {
+  min-height: 1.25rem;
+  padding: 0.05rem 0.35rem;
+  font-size: 0.68rem;
+}
+
+input,
+select {
+  min-height: 1.75rem;
+  padding: 0.15rem 0.35rem;
+  border: 1px solid #9aa3ae;
+  border-radius: 2px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  font-size: 0.78rem;
+}
+
+input:focus,
+select:focus {
+  border-color: var(--accent);
+  outline: 1px solid #c78a63;
+}
+
+.input-short {
+  width: 5.5rem;
+}
+
+/* ---- setup dialog ---- */
+
+.dialog {
+  display: flex;
+  width: min(40rem, 100%);
+  max-height: 100%;
+  margin: 0 auto;
+  flex-direction: column;
+  border: 1px solid #8d96a1;
+  background: var(--panel);
+  box-shadow: 0 6px 24px rgb(20 30 40 / 18%);
+}
+
+.dialog-title {
+  flex: 0 0 auto;
+  padding: 0.3rem 0.6rem;
+  border-bottom: 1px solid #8d96a1;
+  background: linear-gradient(#4b5563, #374151);
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.dialog-body {
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0.75rem 0.9rem 0.5rem;
+}
+
+.tabs {
+  margin-bottom: 0.7rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.tab {
+  display: inline-block;
+  padding: 0.2rem 0.7rem;
+  border: 1px solid var(--line);
+  border-bottom: none;
+  background: #fff;
+  font-size: 0.74rem;
+}
+
+.tab-active {
+  font-weight: 600;
+}
+
+.field-row {
+  display: grid;
+  grid-template-columns: 8rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.4rem 0.6rem;
+  margin-bottom: 0.5rem;
+}
+
+.field-row > label {
+  font-size: 0.76rem;
+  text-align: right;
+}
+
+.field-control {
+  display: flex;
+  min-width: 0;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.field-control .button {
+  max-width: 100%;
+  white-space: normal;
+  text-align: center;
+}
+
+.field-control input:not(.input-short) {
+  min-width: 8rem;
+  flex: 1;
+}
+
+.field-control select {
+  min-width: 0;
+  flex: 1;
+}
+
+.hint {
+  font-size: 0.66rem;
+  color: var(--muted);
+}
+
+.dialog-note {
+  margin: 0.8rem 0 0.2rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--line-soft);
+  font-size: 0.68rem;
+  color: var(--muted);
+}
+
+.dialog-buttons {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 0.9rem;
+  border-top: 1px solid var(--line);
+  background: #e3e7ec;
+}
+
+.dialog-saved {
+  font-size: 0.68rem;
+  color: var(--ok);
+}
+
+/* ---- replies ---- */
+
+.reply {
+  margin: 0.2rem 0 0.5rem;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid var(--line);
+  background: #fff;
+  font-size: 0.74rem;
+  white-space: pre-wrap;
+}
+
+.reply-ok {
+  border-color: #8bb99c;
+  background: #eef7f1;
+  color: var(--ok);
+}
+
+.reply-bad {
+  border-color: #d3a1a1;
+  background: #fbf0f0;
+  color: var(--bad);
+}
+
+.reply .button {
+  margin-left: 0.4rem;
+  vertical-align: middle;
+}
+
+.notice,
+.placeholder {
+  max-width: 32rem;
+  margin: 2rem auto;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  text-align: center;
+}
+
+.placeholder {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+/* ---- score entry: two games, one set of calls each ---- */
+
+.score-screen {
+  display: grid;
+  min-height: 0;
+  flex: 1 1 auto;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.45rem;
+}
+
+.score-problem {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0;
+}
+
+.game-panel {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  background: var(--panel);
+}
+
+.game-head {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.4rem;
+  padding: 0.25rem 0.4rem;
+  border-bottom: 1px solid var(--line-soft);
+  background: linear-gradient(#fbfcfd, #eef1f5);
+}
+
+.game-picker {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.pick {
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0;
+}
+
+.pick > span {
+  font-size: 0.55rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.pick select {
+  width: 100%;
+  min-width: 0;
+  min-height: 1.55rem;
+  padding: 0 0.15rem;
+  font-size: 0.72rem;
+}
+
+.game-summary {
+  flex: 0 0 auto;
+  overflow: hidden;
+  max-width: 100%;
+  font-size: 0.66rem;
+  color: var(--muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.panel-reply {
+  flex: 0 0 auto;
+  margin: 0.25rem 0.4rem;
+}
+
+.game-players {
+  display: grid;
+  flex: 0 0 auto;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.25rem;
+  padding: 0.3rem 0.4rem 0.15rem;
+}
+
+.game-player {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 0.35rem;
+  padding: 0.2rem 0.4rem;
+  border: 1px solid var(--line);
+  background: linear-gradient(#fdfdfe, #eef1f5);
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+}
+
+.game-player:hover {
+  border-color: #6d7783;
+}
+
+.game-player-active {
+  border-color: var(--accent);
+  background: #fff;
+  box-shadow: 0 0 0 2px var(--accent-soft) inset;
+}
+
+.game-player-leading .gp-name {
+  color: var(--accent);
+}
+
+.gp-name {
+  overflow: hidden;
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gp-meta {
+  grid-column: 1;
+  overflow: hidden;
+  font-size: 0.6rem;
+  color: var(--muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.gp-points {
+  grid-row: 1 / span 2;
+  grid-column: 2;
+  font-size: 1.25rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 300;
+  line-height: 1;
+  color: var(--accent);
+}
+
+.game-player-active .gp-points {
+  font-weight: 600;
+}
+
+.call-grid {
+  display: grid;
+  flex: 0 0 auto;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  padding: 0.25rem 0.4rem 0.1rem;
+}
+
+.call-button {
+  min-height: 1.6rem;
+  padding: 0.1rem 0.25rem;
+  border: 1px solid #9aa3ae;
+  border-radius: 2px;
+  background: linear-gradient(#fdfdfe, #e8ecf1);
+  box-shadow: var(--shadow);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.76rem;
+  text-align: center;
+}
+
+.call-button:hover:not(:disabled) {
+  border-color: #6d7783;
+  background: #fff;
+}
+
+.call-button:active:not(:disabled) {
+  background: #dfe4ea;
+}
+
+.call-button:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.score-target {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0.1rem 0.4rem 0.2rem;
+  font-size: 0.66rem;
+  color: var(--muted);
+}
+
+.score-target-warn {
+  color: var(--bad);
+}
+
+.panel-actions {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  gap: 0.2rem;
+  padding: 0.25rem 0.4rem;
+  border-top: 1px solid var(--line-soft);
+  background: #eef1f5;
+}
+
+.panel-actions .button {
+  min-height: 1.45rem;
+  padding: 0.1rem 0.35rem;
+  font-size: 0.68rem;
+}
+
+/* The scoresheet takes every pixel the controls leave, and scrolls itself. */
+.scoresheet {
+  display: flex;
+  min-height: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  border-top: 1px solid var(--line);
+}
+
+.scoresheet-head {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.15rem 0.4rem;
+  border-bottom: 1px solid var(--line-soft);
+}
+
+.scoresheet-title {
+  font-size: 0.64rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.scoresheet-meta {
+  overflow: hidden;
+  font-size: 0.62rem;
+  color: var(--muted);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.scoresheet-empty {
+  margin: 0;
+  padding: 0.5rem 0.4rem;
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
+.scoresheet-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+}
+
+/* Fixed layout: seven columns share the panel width, so nothing ever needs a
+   sideways scroll and the header cannot push the rows out of view. */
+.scoresheet-table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.scoresheet-table th,
+.scoresheet-table td {
+  overflow: hidden;
+  padding: 0.12rem 0.15rem;
+  border: 1px solid var(--line-soft);
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.scoresheet-table thead th {
+  background: #e6eaf0;
+  font-size: 0.58rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.scoresheet-table tbody tr.frame-active {
+  background: var(--accent-soft);
+  box-shadow: 0 0 0 1px #c9a07f inset;
+}
+
+.scoresheet-table .num {
+  text-align: right;
+}
+
+.col-frame {
+  width: 2.2rem;
+}
+
+.col-shoes {
+  width: 2.4rem;
+}
+
+.col-actions {
+  width: 2.8rem;
+}
+
+.cell-button {
+  padding: 0 !important;
+}
+
+.cell {
+  width: 100%;
+  padding: 0.1rem 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+}
+
+.cell:hover {
+  background: #fff;
+  outline: 1px solid var(--line);
+}
+
+.panel-empty {
+  margin: 0.6rem 0.4rem;
+  border: 1px dashed var(--line);
+  background: #fff;
+  color: var(--muted);
+  font-size: 0.74rem;
+  text-align: center;
+  padding: 0.7rem 0.4rem;
+}
+
+/* ---- leaderboard ---- */
+
+.leaderboard {
+  height: 100%;
+  overflow-y: auto;
+  max-width: 46rem;
+  margin: 0 auto;
+  padding-right: 0.25rem;
+}
+
+.leaderboard-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.8rem;
+  padding-bottom: 0.4rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.leaderboard-head h2 {
+  margin: 0;
+  font-size: 0.95rem;
+}
+
+.leaderboard-meta {
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+
+.class-block {
+  margin-top: 0.7rem;
+  border: 1px solid var(--line);
+  background: var(--panel);
+}
+
+.class-block h3 {
+  margin: 0;
+  padding: 0.3rem 0.6rem;
+  border-bottom: 1px solid var(--line-soft);
+  background: #e6eaf0;
+  font-size: 0.78rem;
+}
+
+.leaderboard-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.leaderboard-table th,
+.leaderboard-table td {
+  padding: 0.2rem 0.5rem;
+  border-bottom: 1px solid var(--line-soft);
+  text-align: left;
+}
+
+.leaderboard-table th {
+  font-size: 0.66rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.leaderboard-table .num {
+  text-align: right;
+}
+
+/* ---- scoreboard display ---- */
+
+.display {
+  display: flex;
+  height: 100%;
+  min-height: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  background: #101418;
+  color: #f2f4f6;
+}
+
+.display-bar {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: baseline;
+  gap: 0.8rem;
+  padding: 0.5rem 1rem;
+  border-bottom: 1px solid #2a323b;
+  font-size: 0.76rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.display-title {
+  font-weight: 600;
+}
+
+.display-status {
+  color: #9aa6b2;
+}
+
+.display-link {
+  margin-left: auto;
+  color: #c9a07f;
+  text-decoration: none;
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.display-error {
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 0.35rem 1rem;
+  background: #3a1414;
+  color: #ffb4b4;
+  font-size: 0.8rem;
+}
+
+.display-courts {
+  display: grid;
+  flex: 1 1 auto;
+  min-height: 0;
+  grid-template-columns: 1fr 1fr;
+  overflow: auto;
+}
+
+.court {
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+  padding: 0.9rem 1.2rem;
+  border-right: 1px solid #232b33;
+}
+
+.court:last-child {
+  border-right: none;
+}
+
+.court-label {
+  flex: 0 0 auto;
+  margin: 0 0 0.7rem;
+  font-size: 0.8rem;
+  letter-spacing: 0.16em;
+  color: #c9a07f;
+  text-transform: uppercase;
+}
+
+.court-scores {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1rem;
+}
+
+.court-player {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.court-name {
+  overflow: hidden;
+  font-size: clamp(1.3rem, 3vw, 2.6rem);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #9aa6b2;
+}
+
+.court-points {
+  font-size: clamp(2.8rem, 7vw, 6.5rem);
+  font-variant-numeric: tabular-nums;
+  font-weight: 300;
+  line-height: 0.9;
+  color: #9aa6b2;
+}
+
+.court-leading .court-name {
+  color: #f2f4f6;
+}
+
+.court-leading .court-points {
+  color: #e08a4f;
+}
+
+.court-footer {
+  flex: 0 0 auto;
+  margin: 0.9rem 0 0;
+  padding-top: 0.6rem;
+  border-top: 1px solid #232b33;
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.12em;
+  color: #9aa6b2;
+}
+
+.court-empty {
+  justify-content: center;
+}
+
+.court-none,
+.display-waiting,
+.display-empty {
+  color: #9aa6b2;
+}
+
+.display-waiting {
+  grid-column: 1 / -1;
+  padding: 2rem;
+  text-align: center;
+}
+
+.display-empty {
+  display: flex;
+  min-height: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8rem;
+}
+
+/* ---- orientation ---- */
+
+/* Portrait (and narrow windows): the two games stack, still one screen. */
+@media (max-width: 820px) {
+  .score-screen {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr 1fr;
+  }
+
+  .display-courts {
+    grid-template-columns: 1fr;
+  }
+
+  .call-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .court {
+    border-right: none;
+    border-bottom: 1px solid #232b33;
+  }
+}
+
+/* Landscape: side by side regardless of width, so rotating the device uses the
+   space instead of stacking the games again. */
+@media (orientation: landscape) and (max-height: 620px) {
+  .score-screen {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr;
+  }
+
+  .display-courts {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .call-grid {
+    grid-template-columns: repeat(5, 1fr);
+  }
+
+  .call-button {
+    min-height: 1.45rem;
+    font-size: 0.7rem;
+  }
+
+  .gp-points {
+    font-size: 1.1rem;
+  }
+}
+
+/* Short windows: give the rows back to the scoresheet. */
+@media (max-height: 560px) {
+  .app-bar {
+    padding: 0.2rem 0.5rem;
+  }
+
+  .app-sub,
+  .app-status {
+    display: none;
+  }
+
+  .app-body {
+    padding: 0.3rem;
+  }
+
+  .pick > span {
+    display: none;
+  }
+
+  .panel-actions .button {
+    min-height: 1.3rem;
+    font-size: 0.64rem;
+  }
+
+  .score-target {
+    padding: 0 0.4rem 0.1rem;
+  }
+}
+
+/* Very narrow: keep the three pickers on one line by dropping their captions. */
+@media (max-width: 460px) {
+  .pick > span {
+    display: none;
+  }
+
+  .app-sub {
+    display: none;
+  }
+}
+
+/* Short screens (a phone held upright, a small laptop): five calls to a row and
+   less chrome, so the scoresheet keeps real height and nothing spills out. */
+@media (max-height: 640px) {
+  .call-grid {
+    grid-template-columns: repeat(5, 1fr);
+  }
+
+  .call-button {
+    min-height: 1.35rem;
+    font-size: 0.66rem;
+  }
+
+  .score-target {
+    display: none;
+  }
+
+  .gp-points {
+    font-size: 1.05rem;
+  }
+
+  .game-head {
+    padding: 0.15rem 0.3rem;
+  }
+
+  .game-players {
+    padding: 0.2rem 0.3rem 0.05rem;
+  }
+
+  .panel-actions {
+    padding: 0.15rem 0.3rem;
+  }
+
+  .panel-actions .button {
+    min-height: 1.2rem;
+    padding: 0 0.25rem;
+    font-size: 0.62rem;
+  }
+
+  .game-summary {
+    display: none;
+  }
+}
+
+/* Narrow scoresheets: one-letter headings beat a column of "FRA…" ellipses. */
+.label-short {
+  display: none;
+}
+
+@media (max-width: 520px) {
+  .label-long {
+    display: none;
+  }
+
+  .label-short {
+    display: inline;
+  }
+
+  .col-frame {
+    width: 1.6rem;
+  }
+
+  .col-shoes {
+    width: 1.8rem;
+  }
+
+  .col-actions {
+    width: 2.4rem;
+  }
+}
+
+/* ---- the scoresheet, as the Windows grid prints it ---- */
+
+.scoresheet {
+  display: flex;
+  min-height: 0;
+  flex: 1 1 auto;
+  flex-direction: column;
+  background: #fff;
+}
+
+.scoresheet-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  border: 1px solid #6f6f6f;
+  border-top: none;
+  /* A frame arriving must not make the scrollbar appear and shove every
+     column sideways. */
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
+}
+
+.sheet {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.sheet th,
+.sheet td {
+  overflow: hidden;
+  padding: 0.32rem 0.15rem;
+  border: 1px solid #6f6f6f;
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sheet thead th {
+  background: #f1f1f1;
+  font-size: 0.76rem;
+  font-weight: 600;
+}
+
+
+.sheet tbody tr {
+  cursor: pointer;
+}
+
+.sheet-peach td {
+  background: #f7dcc4;
+}
+
+.sheet-green td {
+  background: #d2e3cd;
+}
+
+.sheet tbody tr:hover td {
+  filter: brightness(0.97);
+}
+
+.sheet-selected td {
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+.scoresheet-empty {
+  margin: 0;
+  padding: 0.6rem;
+  color: var(--muted);
+  font-size: 0.76rem;
+}
+
+/* Touch screens need a bigger target than a mouse does. */
+@media (pointer: coarse) {
+  .pick select {
+    min-height: 2.1rem;
+    font-size: 0.82rem;
+  }
+
+  .call-button {
+    min-height: 1.9rem;
+    font-size: 0.8rem;
+  }
+}
+
+/* The "who am I scoring" line is worth its 16px even on a short screen. */
+@media (max-height: 640px) {
+  .score-target {
+    display: flex;
+  }
+}
+
+/* A phone control has to be a real target: 44px tall and full width, so a tap
+   anywhere on it opens the picker. */
+@media (pointer: coarse) {
+  .pick select {
+    min-height: 2.75rem;
+    font-size: 0.9rem;
+  }
+
+  .pick > span {
+    font-size: 0.6rem;
+  }
+}
+
+/* ---- pickers drawn in the page (no native dropdown) ---- */
+
+.picker {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0;
+}
+
+.picker-caption {
+  font-size: 0.55rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.picker-button {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.2rem;
+  width: 100%;
+  min-height: 2.2rem;
+  padding: 0 0.3rem;
+  overflow: hidden;
+  border: 1px solid #9aa3ae;
+  border-radius: 2px;
+  background: #fff;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.76rem;
+  text-align: left;
+}
+
+.picker-button:hover {
+  border-color: #6d7783;
+}
+
+.picker-button-open {
+  border-color: var(--accent);
+  outline: 1px solid #c78a63;
+}
+
+.picker-value {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.picker-caret {
+  flex: 0 0 auto;
+  color: var(--muted);
+  font-size: 0.7rem;
+}
+
+.picker-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: rgb(12 18 24 / 18%);
+}
+
+.picker-menu {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: 0;
+  z-index: 41;
+  max-height: 14rem;
+  overflow-y: auto;
+  border: 1px solid #6d7783;
+  background: #fff;
+  box-shadow: 0 6px 18px rgb(20 30 40 / 25%);
+}
+
+.picker-item {
+  display: block;
+  width: 100%;
+  padding: 0.55rem 0.5rem;
+  border: none;
+  border-bottom: 1px solid var(--line-soft);
+  background: #fff;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.82rem;
+  text-align: left;
+}
+
+.picker-item:last-child {
+  border-bottom: none;
+}
+
+.picker-item:hover {
+  background: var(--accent-soft);
+}
+
+.picker-item-active {
+  background: var(--accent-soft);
+  font-weight: 600;
+}
+
+.picker-empty {
+  margin: 0;
+  padding: 0.6rem 0.5rem;
+  color: var(--muted);
+  font-size: 0.76rem;
+}
+
+@media (pointer: coarse) {
+  .picker-button {
+    min-height: 2.75rem;
+    font-size: 0.84rem;
+  }
+
+  .picker-item {
+    padding: 0.7rem 0.6rem;
+    font-size: 0.88rem;
+  }
+}
+
+/* One game being scored gets the whole screen, not half of a two-column grid. */
+.score-screen-single {
+  grid-template-columns: 1fr;
+}
+
+/* One game being scored: the sheet owns the whole panel, so spend that room on
+   rows that are easy to read across and easy to hit when editing a frame. */
+.score-screen-single .sheet {
+  font-size: 1rem;
+}
+
+.score-screen-single .sheet th,
+.score-screen-single .sheet td {
+  padding: 0.52rem 0.2rem;
+}
+
+.score-screen-single .sheet thead th {
+  font-size: 0.8rem;
+}
+
+.score-screen-single .scoresheet-empty {
+  padding: 0.8rem;
+  font-size: 0.9rem;
+}
+
+.score-screen-single .scoresheet {
+  flex: 1 1 auto;
+}
+
+/* The one panel must take the screen's height, not merely its own content
+   height — otherwise the sheet is left with a sliver at the bottom. */
+.score-screen-single {
+  grid-template-rows: 1fr;
+  align-items: stretch;
+}
+
+.score-screen-single > .game-panel {
+  height: 100%;
+  min-height: 0;
+}
+
+/* Landscape phone, one game: there is width but very little height, so the
+   controls take the left column and the scoresheet gets the whole height of
+   the right one instead of being squeezed into a single visible row. */
+@media (orientation: landscape) and (max-height: 460px) {
+  .score-screen-single .game-panel:not(:has(.panel-reply)) {
+    display: grid;
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+    grid-template-rows: auto auto auto auto minmax(0, 1fr);
+    column-gap: 0.3rem;
+  }
+
+  .score-screen-single .game-panel:not(:has(.panel-reply)) > .game-head {
+    grid-column: 1 / -1;
+  }
+
+  .score-screen-single .game-panel:not(:has(.panel-reply)) > .game-players {
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .score-screen-single .game-panel:not(:has(.panel-reply)) > .call-grid {
+    grid-column: 1;
+    grid-row: 3;
+  }
+
+  .score-screen-single .game-panel:not(:has(.panel-reply)) > .score-target {
+    grid-column: 1;
+    grid-row: 4;
+  }
+
+  .score-screen-single .game-panel:not(:has(.panel-reply)) > .panel-actions {
+    grid-column: 1;
+    grid-row: 5;
+    align-self: start;
+  }
+
+  .score-screen-single .game-panel:not(:has(.panel-reply)) > .scoresheet {
+    grid-column: 2;
+    grid-row: 2 / span 4;
+    min-height: 0;
+  }
+
+  /* Half the width means the column headings need the smaller size back. */
+  .score-screen-single .game-panel:not(:has(.panel-reply)) .sheet {
+    font-size: 0.86rem;
+  }
+
+  .score-screen-single .game-panel:not(:has(.panel-reply)) .sheet th,
+  .score-screen-single .game-panel:not(:has(.panel-reply)) .sheet td {
+    padding: 0.4rem 0.1rem;
+  }
+
+  .score-screen-single .game-panel:not(:has(.panel-reply)) .sheet thead th {
+    font-size: 0.68rem;
+  }
+}
+
+/* The column headings stay put while the frames scroll under them. */
+.sheet thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #f1f1f1;
+  box-shadow: inset 0 -1px 0 #6f6f6f;
+}
+
+/* Two games on a phone: both panels share one screen, so the controls give up
+   captions, padding and button size until each sheet still shows several rows. */
+@media (max-width: 620px) {
+  .score-screen-pair .game-head {
+    padding: 0.1rem 0.25rem;
+  }
+
+  .score-screen-pair .picker-caption,
+  .score-screen-pair .game-summary {
+    display: none;
+  }
+
+  .score-screen-pair .picker-button {
+    min-height: 1.65rem;
+    font-size: 0.72rem;
+  }
+
+  .score-screen-pair .game-head .button {
+    min-height: 1.65rem;
+    padding: 0 0.35rem;
+    font-size: 0.68rem;
+  }
+
+  .score-screen-pair .game-players {
+    gap: 0.2rem;
+    padding: 0.15rem 0.25rem 0.1rem;
+  }
+
+  .score-screen-pair .game-player {
+    padding: 0.12rem 0.3rem;
+  }
+
+  .score-screen-pair .gp-name {
+    font-size: 0.8rem;
+  }
+
+  .score-screen-pair .gp-meta {
+    font-size: 0.56rem;
+  }
+
+  .score-screen-pair .gp-points {
+    font-size: 1rem;
+  }
+
+  .score-screen-pair .call-grid {
+    grid-template-columns: repeat(5, 1fr);
+    gap: 0.15rem;
+    padding: 0 0.25rem 0.1rem;
+  }
+
+  .score-screen-pair .call-button {
+    min-height: 1.4rem;
+    padding: 0.05rem 0.1rem;
+    font-size: 0.62rem;
+  }
+
+  .score-screen-pair .score-target {
+    display: none;
+  }
+
+  .score-screen-pair .panel-actions {
+    padding: 0.1rem 0.25rem;
+  }
+
+  .score-screen-pair .panel-actions .button {
+    min-height: 1.15rem;
+    padding: 0 0.3rem;
+    font-size: 0.6rem;
+  }
+
+  /* Smaller rows so a short sheet still shows more than one frame. */
+  .score-screen-pair .sheet {
+    font-size: 0.8rem;
+  }
+
+  .score-screen-pair .sheet th,
+  .score-screen-pair .sheet td {
+    padding: 0.26rem 0.1rem;
+  }
+
+  .score-screen-pair .sheet thead th {
+    font-size: 0.66rem;
+  }
+}
+
+/* Two-game sheets: readable type matters more than squeezing in a fourth row —
+   the frozen headings keep the columns named while the frames scroll. */
+@media (max-width: 620px) {
+  .score-screen-pair .sheet {
+    font-size: 0.88rem;
+  }
+
+  .score-screen-pair .sheet th,
+  .score-screen-pair .sheet td {
+    padding: 0.22rem 0.1rem;
+  }
+
+  .score-screen-pair .game-player {
+    padding: 0.1rem 0.3rem;
+  }
+}
+
+/* No player chosen means no call is armed: the grid has to look dead. */
+.call-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.score-target-warn {
+  color: #8a4b16;
+  font-weight: 600;
+}
+
+/* Keyboard navigation needs a focus ring that does not shift the layout, so
+   tabbing across the nav and the call grid is visible without re-flowing. */
+:where(a, button, input):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.nav-link:focus-visible {
+  border-color: var(--accent);
+  background: #fff;
+}
+
+
+/* ---- printing the scoresheet ---- */
+
+.print-head {
+  display: none;
+}
+
+@page {
+  margin: 12mm;
+}
+
+@media print {
+  html,
+  body,
+  #root,
+  .app {
+    height: auto !important;
+    overflow: visible !important;
+    background: #fff;
+  }
+
+  /* Everything that is a control has no meaning on paper. */
+  .app-bar,
+  .game-head,
+  .game-players,
+  .call-grid,
+  .score-target,
+  .panel-actions,
+  .panel-reply,
+  .score-problem,
+  .notice,
+  .picker-backdrop {
+    display: none !important;
+  }
+
+  .app-body {
+    display: block;
+    padding: 0;
+    overflow: visible;
+  }
+
+  .score-screen {
+    display: block !important;
+  }
+
+  .game-panel {
+    display: block;
+    height: auto;
+    margin: 0 0 10mm;
+    border: none;
+    background: #fff;
+    break-inside: avoid;
+  }
+
+  /* A panel that is not showing a game has nothing worth printing. */
+  .game-panel-empty {
+    display: none !important;
+  }
+
+  .print-head {
+    display: block;
+    margin-bottom: 3mm;
+  }
+
+  .print-head h1 {
+    margin: 0 0 1mm;
+    font-size: 13pt;
+  }
+
+  .print-head p {
+    margin: 0;
+    font-size: 9.5pt;
+  }
+
+  /* The on-screen sheet is a scroll box; on paper it has to show every row. */
+  .scoresheet,
+  .scoresheet-scroll {
+    display: block;
+    height: auto;
+    overflow: visible;
+    border: 1px solid #000;
+  }
+
+  .sheet {
+    font-size: 10.5pt;
+  }
+
+  .sheet thead {
+    display: table-header-group;
+  }
+
+  .sheet thead th {
+    position: static;
+    box-shadow: none;
+  }
+
+  .sheet th,
+  .sheet td {
+    padding: 1.6mm 1mm;
+    border: 1px solid #000;
+  }
+
+  .sheet tbody tr {
+    break-inside: avoid;
+  }
+
+  /* Keep the peach and green rows on paper. */
+  .sheet thead th,
+  .sheet-peach td,
+  .sheet-green td {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .sheet-selected td {
+    box-shadow: none;
+  }
+}
+
+/* The names row is a paper-only feature: on screen the two halves are obvious. */
+.sheet-names {
+  display: none;
+}
+
+@media print {
+  /* Only the panel whose Print button was pressed goes to paper. */
+  .printing-one .game-panel:not(.print-only) {
+    display: none !important;
+  }
+
+  .sheet-names {
+    display: table-row;
+  }
+
+  .sheet-names th {
+    padding: 1.6mm 1mm;
+    border: 1px solid #000;
+    color: #000;
+    font-size: 10pt;
+    text-align: center;
+  }
+
+  /* Black and white: no peach, no green, no tinted headings. */
+  .sheet thead th,
+  .sheet-peach td,
+  .sheet-green td,
+  .sheet-pin td {
+    background: #fff !important;
+    color: #000 !important;
+    -webkit-print-color-adjust: economy;
+    print-color-adjust: economy;
+  }
+
+  .sheet th,
+  .sheet td {
+    border-color: #000;
+  }
+}
+
+/* The totals row is for the printed sheet; the screen already shows each
+   player's ringers beside their name. */
+.sheet-totals {
+  display: none;
+}
+
+@media print {
+
+  .sheet-totals {
+    display: table-footer-group;
+  }
+
+  .sheet-totals td {
+    padding: 1.6mm 1mm;
+    border: 1px solid #000;
+    background: #fff;
+    color: #000;
+    font-size: 10pt;
+    font-weight: 600;
+    text-align: center;
+  }
+}

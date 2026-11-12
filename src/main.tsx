@@ -1,0 +1,35 @@
+import { StrictMode } from "react";
+import { createRoot } from "react-dom/client";
+import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { Shell } from "./components/Shell";
+import Setup from "./pages/Setup";
+import Score from "./pages/Score";
+import Leaderboard from "./pages/Leaderboard";
+import Display from "./pages/Display";
+import "./styles.css";
+
+createRoot(document.getElementById("root")!).render(
+  <StrictMode>
+    <BrowserRouter>
+      <Shell>
+        <Routes>
+          <Route path="/" element={<Setup />} />
+          <Route path="/score" element={<Score />} />
+          <Route path="/leaderboard" element={<Leaderboard />} />
+          <Route path="/display" element={<Display />} />
+          <Route
+            path="*"
+            element={
+              <div className="notice">
+                <p>That screen does not exist.</p>
+                <a className="button" href="/">
+                  Back to setup
+                </a>
+              </div>
+            }
+          />
+        </Routes>
+      </Shell>
+    </BrowserRouter>
+  </StrictMode>,
+);
