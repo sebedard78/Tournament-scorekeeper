@@ -1566,6 +1566,7 @@ select:focus {
   .call-grid,
   .score-target,
   .panel-actions,
+  .eshoe-shoes,
   .panel-reply,
   .score-problem,
   .notice,
@@ -1831,4 +1832,24 @@ select:focus {
    alone on a second row of five. */
 .call-grid.call-grid-six {
   grid-template-columns: repeat(3, 1fr);
+}
+
+/* ---- the shoe count for eShoe (count-all) ---- */
+
+/* eShoe adds two shoes for every call rather than every inning, so a count-all
+   game reads double there. This sits under the sheet with the figure to type,
+   and only while eShoe still disagrees — it must not cost the sheet a row. */
+.eshoe-shoes {
+  flex: 0 0 auto;
+  overflow: hidden;
+  margin: 0;
+  padding: 0.2rem 0.4rem;
+  border-top: 1px solid var(--line);
+  background: #fdf3e6;
+  font-size: 0.68rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: #8a4b16;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }

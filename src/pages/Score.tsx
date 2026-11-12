@@ -435,6 +435,14 @@ function GamePanel({
     return rows;
   }, [countAll, frames]);
 
+  // eShoe credits two shoes to both players for every call it receives, and a
+  // count-all inning arrives as two calls, so eShoe ends up reading double the
+  // shoes pitched. Correcting that is a hand edit in eShoe, and this is the
+  // number to type: the shoes one side has actually pitched.
+  const eshoeShoes = sheetRows.length * 2;
+  const eshoeShoesMatch =
+    pair !== null && pair.p1Shoes === eshoeShoes && pair.p2Shoes === eshoeShoes;
+
   // Keep the newest frame in view. The sheet stays pinned to the bottom while
   // the scorekeeper has not scrolled up, and re-flows (a picker opening, the
   // phone turning) do not push the latest frame out of sight.
@@ -803,6 +811,18 @@ function GamePanel({
               )}
             </div>
           </div>
+
+          {/* eShoe counts two shoes for every call rather than for every
+              inning, so a count-all game has to have its shoes corrected by
+              hand. It appears from the moment Approve is pressed — costing a
+              row of sheet, which is why it stays away while the score is being
+              kept — and goes away once eShoe agrees with the sheet. */}
+          {countAll && (pair.approved || confirmApprove) && !eshoeShoesMatch ? (
+            <p className="eshoe-shoes">
+              eShoe shoes: enter {eshoeShoes} for both players (it reads{" "}
+              {frames.length * 2}).
+            </p>
+          ) : null}
         </>
       ) : (
         <p className="panel-empty">
