@@ -74,37 +74,42 @@ export default function Leaderboard() {
 
       {error ? <p className="reply reply-bad">{error}</p> : null}
 
-      {classes.map((entry) => (
-        <section key={entry.code} className="class-block">
-          <h3>
-            {entry.code} — {entry.description}
-          </h3>
-          <table className="leaderboard-table">
-            <thead>
-              <tr>
-                <th>#</th>
-                <th>Player</th>
-                <th>St</th>
-                <th>Won</th>
-                <th>Lost</th>
-                <th>Rgr%</th>
-              </tr>
-            </thead>
-            <tbody>
-              {entry.rows.map((row) => (
-                <tr key={`${entry.code}-${row.place}-${row.player}`}>
-                  <td className="num">{row.place}.</td>
-                  <td>{row.player}</td>
-                  <td>{row.charter}</td>
-                  <td className="num">{row.won.toFixed(1)}</td>
-                  <td className="num">{row.lost.toFixed(1)}</td>
-                  <td className="num">{row.ringerPct.toFixed(2)}</td>
+      {classes.map((entry) => {
+        // Teams have no home state, so a doubles class gets no state column.
+        const hasCharter = entry.rows.some((row) => row.charter !== "");
+
+        return (
+          <section key={entry.code} className="class-block">
+            <h3>
+              {entry.code} — {entry.description}
+            </h3>
+            <table className="leaderboard-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Player / Team</th>
+                  {hasCharter ? <th>St</th> : null}
+                  <th>Won</th>
+                  <th>Lost</th>
+                  <th>Rgr%</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </section>
-      ))}
+              </thead>
+              <tbody>
+                {entry.rows.map((row) => (
+                  <tr key={`${entry.code}-${row.place}-${row.player}`}>
+                    <td className="num">{row.place}.</td>
+                    <td>{row.player}</td>
+                    {hasCharter ? <td>{row.charter}</td> : null}
+                    <td className="num">{row.won.toFixed(1)}</td>
+                    <td className="num">{row.lost.toFixed(1)}</td>
+                    <td className="num">{row.ringerPct.toFixed(2)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </section>
+        );
+      })}
 
       {!loading && !error && classes.length === 0 ? (
         <p className="placeholder">No standings have been posted for this event yet.</p>

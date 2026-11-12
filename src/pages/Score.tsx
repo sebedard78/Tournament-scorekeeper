@@ -9,12 +9,14 @@ import {
   classCourts,
   courtGames,
   eventClasses,
+  eventScoring,
   startGame,
   undoLastScore,
   type CourtGame,
   type EventClass,
   type Frame,
   type GamePair,
+  type ScoringMethod,
 } from "../lib/eshoe";
 import { EMPTY_SLOT, loadedGames, readSlots, saveSlot, type Slot } from "../lib/slots";
 import { isConfigured, loadSettings, panelCount } from "../lib/settings";
@@ -25,6 +27,64 @@ const message = (failure: unknown) =>
 /** eShoe's ringer percentage: ringers pitched over shoes pitched. */
 const ringPercent = (ringers: number, shoes: number) =>
   shoes > 0 ? `${((ringers / shoes) * 100).toFixed(1)}%` : "—";
+
+/** One scoresheet row: a cancellation frame, or the two halves of an inning. */
+type SheetRow = {
+  key: string;
+  frames: Frame[];
+  p1Ringers: string;
+  p1Points: number;
+  p1Score: number;
+  shoes: number;
+  p2Ringers: string;
+  p2Points: number;
+  p2Score: number;
+};
+
+/**
+ * Did this half hold a call for that side?
+ *
+ * A call with no ringers ("1 Point") is still a call, so a mark alone is not
+ * enough — points count too. Only a half with neither is the other player's.
+ */
+const calledFor = (frame: Frame, side: 1 | 2) => {
+  const marks = side === 1 ? frame.p1Ringers : frame.p2Ringers;
+  const points = side === 1 ? frame.p1Points : frame.p2Points;
+  return (marks !== "-" && marks !== "") || points !== 0;
+};
+
+/**
+ * Join the two frames a count-all inning arrives as.
+ *
+ * eShoe stamps every call as its own frame, and a count-all call credits only
+ * the caller — two shoes, their ringers, their points — so an inning lands as
+ * two frames, one per player. Each side's marks therefore come from the half
+ * that has them, and the running scores from the later half.
+ */
+function mergeHalves(halves: Frame[]): SheetRow {
+  const [first, second] = halves;
+  const last = second ?? first;
+  const side = (which: 1 | 2) => {
+    const called = halves.find((half) => calledFor(half, which)) ?? first;
+    const ringers = which === 1 ? called.p1Ringers : called.p2Ringers;
+    const points = which === 1 ? called.p1Points : called.p2Points;
+    return { ringers: ringers || "-", points };
+  };
+  const one = side(1);
+  const two = side(2);
+
+  return {
+    key: `f${first.frameId}`,
+    frames: halves,
+    p1Ringers: one.ringers,
+    p1Points: one.points,
+    p1Score: last.p1Score,
+    shoes: last.shoes,
+    p2Ringers: two.ringers,
+    p2Points: two.points,
+    p2Score: last.p2Score,
+  };
+}
 
 /**
  * What the ten buttons will do when pressed: score the selected player, or
@@ -52,6 +112,7 @@ export default function Score() {
   const [classes, setClasses] = useState<EventClass[]>([]);
   const [problem, setProblem] = useState<string | null>(null);
   const [round, setRound] = useState(0);
+  const [scoring, setScoring] = useState<ScoringMethod>("unknown");
 
   useEffect(() => {
     if (!configured) return;
@@ -63,6 +124,22 @@ export default function Score() {
       })
       .catch((failure) => {
         if (!cancelled) setProblem(message(failure));
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [configured, settings.eventId, round]);
+
+  // Read from eShoe's own event page: the API does not carry the scoring method.
+  useEffect(() => {
+    if (!configured) return;
+    let cancelled = false;
+    eventScoring(settings.eventId.trim())
+      .then((method) => {
+        if (!cancelled) setScoring(method);
+      })
+      .catch(() => {
+        // Unreadable: the ten cancellation calls stay on screen.
       });
     return () => {
       cancelled = true;
@@ -107,6 +184,7 @@ export default function Score() {
           index={index}
           classes={classes}
           eventId={settings.eventId.trim()}
+          scoring={scoring}
         />
       ))}
     </div>
@@ -117,10 +195,12 @@ function GamePanel({
   index,
   classes,
   eventId,
+  scoring,
 }: {
   index: number;
   classes: EventClass[];
   eventId: string;
+  scoring: ScoringMethod;
 }) {
   const memory = useRef<Slot>(readSlots()[index] ?? { ...EMPTY_SLOT });
 
@@ -139,6 +219,12 @@ function GamePanel({
   const [round, setRound] = useState(0);
   const [confirmApprove, setConfirmApprove] = useState(false);
   const [hint, setHint] = useState<string | null>(null);
+
+  // Count-all lets both players score in every inning and has no dead ringers,
+  // so only the six calls that describe a real score apply. Cancellation keeps
+  // all ten, the four "dead" calls included.
+  const countAll = scoring === "count-all";
+  const calls = countAll ? CALLED_SCORES.slice(0, 6) : CALLED_SCORES;
 
   // The scoresheet follows the game: the newest frame is always in view.
   const sheetRef = useRef<HTMLDivElement | null>(null);
@@ -319,6 +405,36 @@ function GamePanel({
     [pair],
   );
 
+  // A count-all inning is two frames, one per player; the sheet shows one row
+  // for it. Cancellation calls describe the whole inning, so their frames are
+  // already one row each.
+  const sheetRows = useMemo<SheetRow[]>(() => {
+    if (!countAll) {
+      return frames.map((frame) => ({
+        key: `f${frame.frameId}`,
+        frames: [frame],
+        p1Ringers: frame.p1Ringers,
+        p1Points: frame.p1Points,
+        p1Score: frame.p1Score,
+        shoes: frame.shoes,
+        p2Ringers: frame.p2Ringers,
+        p2Points: frame.p2Points,
+        p2Score: frame.p2Score,
+      }));
+    }
+
+    const rows: SheetRow[] = [];
+    for (let index = 0; index < frames.length; index += 2) {
+      // eShoe's frame count is both sides' shoes, while the sheet's column is
+      // the shoes one side has pitched — two for each inning it has played.
+      rows.push({
+        ...mergeHalves(frames.slice(index, index + 2)),
+        shoes: (rows.length + 1) * 2,
+      });
+    }
+    return rows;
+  }, [countAll, frames]);
+
   // Keep the newest frame in view. The sheet stays pinned to the bottom while
   // the scorekeeper has not scrolled up, and re-flows (a picker opening, the
   // phone turning) do not push the latest frame out of sight.
@@ -363,13 +479,19 @@ function GamePanel({
   useEffect(() => {
     const sheet = sheetRef.current;
     if (sheet && sheetPinned.current) sheet.scrollTop = sheet.scrollHeight;
-  }, [frames.length, pair?.gameId]);
+  }, [sheetRows.length, pair?.gameId]);
 
   const nameOf = (playerId: number) =>
     playerId === pair?.p1PlayerId ? pair.p1FullName : (pair?.p2FullName ?? "");
 
   const selectFrame = (frame: Frame, frameNumber: number) => {
     if (!pair) return;
+    if (countAll) {
+      // A count-all row is two frames; which one to replace is ambiguous, so
+      // corrections go through Undo Last Score instead of guessing.
+      setHint("In count-all a row is two calls — use Undo Last Score to take one back.");
+      return;
+    }
     if (!target) {
       // A frame belongs to one of the two players, so replacing one needs a
       // player chosen first — guessing p1 is exactly how wrong calls happen.
@@ -474,7 +596,7 @@ function GamePanel({
 
         <span className="game-summary">
           {pair
-            ? `${pair.classCode} · Game ${pair.game} · Court ${pair.court}${
+            ? `${pair.classCode} · Game ${pair.game} · Court ${pair.court}${countAll ? " · Count All" : ""}${
                 pair.approved ? " · Approved" : ""
               }`
             : "Pick the class, court and game, then press Load."}
@@ -534,8 +656,8 @@ function GamePanel({
             />
           </div>
 
-          <div className="call-grid">
-            {CALLED_SCORES.map((call) => (
+          <div className={countAll ? "call-grid call-grid-six" : "call-grid"}>
+            {calls.map((call) => (
               <button
                 key={call.value}
                 type="button"
@@ -614,7 +736,7 @@ function GamePanel({
               then the right player. No frame numbers and no names. */}
           <div className="scoresheet">
             <div className="scoresheet-scroll" ref={sheetRef}>
-              {frames.length === 0 ? (
+              {sheetRows.length === 0 ? (
                 <p className="scoresheet-empty">No frames yet.</p>
               ) : (
                 <table className="sheet">
@@ -642,23 +764,24 @@ function GamePanel({
                     </tr>
                   </thead>
                   <tbody>
-                    {frames.map((frame, frameIndex) => {
+                    {sheetRows.map((row, rowIndex) => {
                       const selected =
-                        target?.kind === "frame" && target.frameId === frame.frameId;
-                      const tone = frameIndex % 2 === 0 ? "sheet-peach" : "sheet-green";
+                        target?.kind === "frame" &&
+                        row.frames.some((frame) => frame.frameId === target.frameId);
+                      const tone = rowIndex % 2 === 0 ? "sheet-peach" : "sheet-green";
                       return (
                         <tr
-                          key={frame.frameId}
+                          key={row.key}
                           className={selected ? `${tone} sheet-selected` : tone}
-                          onClick={() => selectFrame(frame, frameIndex + 1)}
+                          onClick={() => selectFrame(row.frames[0], rowIndex + 1)}
                         >
-                          <td>{frame.p1Ringers || "-"}</td>
-                          <td>{frame.p1Points}</td>
-                          <td>{frame.p1Score}</td>
-                          <td>{frame.shoes}</td>
-                          <td>{frame.p2Ringers || "-"}</td>
-                          <td>{frame.p2Points}</td>
-                          <td>{frame.p2Score}</td>
+                          <td>{row.p1Ringers || "-"}</td>
+                          <td>{row.p1Points}</td>
+                          <td>{row.p1Score}</td>
+                          <td>{row.shoes}</td>
+                          <td>{row.p2Ringers || "-"}</td>
+                          <td>{row.p2Points}</td>
+                          <td>{row.p2Score}</td>
                         </tr>
                       );
                     })}

@@ -1719,3 +1719,116 @@ select:focus {
     text-align: center;
   }
 }
+
+/* ---- scoring buttons: the part of the screen a scorekeeper actually taps ---- */
+
+/* Ten calls per game, so each has to be a real target — a full-height button
+   with a readable label, not the smallest thing that fits. These rules sit
+   last on purpose: they win over the short-window shrimping further up. */
+.call-button {
+  min-height: 2.6rem;
+  padding: 0.35rem 0.3rem;
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+/* The player buttons are the other half of every score: pick a player, then a
+   call. They get height and a big score to aim at. */
+.game-player {
+  min-height: 3rem;
+  padding: 0.3rem 0.45rem;
+}
+
+.gp-name {
+  font-size: 0.92rem;
+}
+
+.gp-points {
+  font-size: 1.6rem;
+}
+
+.panel-actions .button {
+  min-height: 1.8rem;
+  font-size: 0.78rem;
+}
+
+/* On a short window the scoresheet still needs room, so the calls give a little
+   back — but never the 22px they were squeezed to before. */
+@media (max-height: 640px) {
+  .call-button {
+    min-height: 2.2rem;
+    font-size: 0.9rem;
+  }
+
+  .game-player {
+    min-height: 2.6rem;
+  }
+
+  .gp-points {
+    font-size: 1.4rem;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 620px) {
+  .call-button {
+    min-height: 2.2rem;
+    font-size: 0.9rem;
+  }
+}
+
+/* Two games on a narrow screen used to shrink the calls to 22px. They stay
+   tappable instead, and the scoresheet gives up the height — it scrolls. */
+@media (max-width: 620px) {
+  .score-screen-pair .call-button {
+    min-height: 2.2rem;
+    padding: 0.25rem 0.15rem;
+    font-size: 0.78rem;
+  }
+
+  .score-screen-pair .gp-points {
+    font-size: 1.3rem;
+  }
+
+  .score-screen-pair .panel-actions .button {
+    min-height: 1.55rem;
+    font-size: 0.7rem;
+  }
+}
+
+/* Ten calls to a game, five to a row on every screen: wide enough to read,
+   and the scoresheet keeps the height the calls no longer take. */
+.call-grid {
+  grid-template-columns: repeat(5, 1fr);
+}
+
+.call-button {
+  min-height: 2.75rem;
+}
+
+/* ---- doubles on the board ---- */
+
+/* A side is its team's name and score, with the partners' own ringers under it. */
+.court-side {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.15rem;
+}
+
+.court-members {
+  overflow: hidden;
+  margin: 0;
+  font-size: clamp(0.85rem, 1.7vw, 1.45rem);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.03em;
+  color: #7f8b97;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Count-all has six calls, so they sit three to a row rather than leaving one
+   alone on a second row of five. */
+.call-grid.call-grid-six {
+  grid-template-columns: repeat(3, 1fr);
+}

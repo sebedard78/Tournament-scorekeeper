@@ -41,8 +41,13 @@ function preformatted(html: string): string {
 }
 
 const CLASS_HEADER = /^([A-Za-z][A-Za-z0-9-]*)\s{2,}(\S.*)$/;
+/**
+ * A standings line. A singles entry carries a two-letter state after the name,
+ * a doubles team does not — `3.  Dan & Jill                0.0     1.0   50.00` —
+ * so the state is optional. Requiring it dropped every doubles team.
+ */
 const STANDING_ROW =
-  /^(\d+)\.\s+(.+?)\s{2,}([A-Za-z]{2})\s+(-?[\d.]+)\s+(-?[\d.]+)\s+(-?[\d.]+)\s*$/;
+  /^(\d+)\.\s+(.+?)\s{2,}(?:([A-Za-z]{2})\s+)?(-?[\d.]+)\s+(-?[\d.]+)\s+(-?[\d.]+)\s*$/;
 
 export function parseLeaderBoard(html: string): LeaderClass[] {
   const classes: LeaderClass[] = [];
@@ -61,7 +66,7 @@ export function parseLeaderBoard(html: string): LeaderClass[] {
       current.rows.push({
         place: Number(standing[1]),
         player: standing[2].trim(),
-        charter: standing[3].toUpperCase(),
+        charter: standing[3] ? standing[3].toUpperCase() : "",
         won: Number(standing[4]),
         lost: Number(standing[5]),
         ringerPct: Number(standing[6]),

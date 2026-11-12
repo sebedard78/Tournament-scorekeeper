@@ -1,6 +1,11 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { eventClasses, testConnection } from "../lib/eshoe";
+import {
+  eventClasses,
+  eventScoring,
+  testConnection,
+  type ScoringMethod,
+} from "../lib/eshoe";
 import {
   DEFAULT_SETTINGS,
   PANEL_CHOICES,
@@ -23,6 +28,7 @@ export default function Setup() {
   const [settings, setSettings] = useState<RingerSettings>(() => loadSettings());
   const [result, setResult] = useState<Result>(null);
   const [classes, setClasses] = useState<number | null>(null);
+  const [scoring, setScoring] = useState<ScoringMethod | null>(null);
   const [checking, setChecking] = useState(false);
   const [saved, setSaved] = useState(false);
 
@@ -30,6 +36,23 @@ export default function Setup() {
     setSettings((current) => ({ ...current, ...patch }));
     setSaved(false);
   };
+
+  // The scoring method is published on the event page, not by the API, and it
+  // does not need the token — so it is read whenever there is an event number.
+  useEffect(() => {
+    if (!isConfigured(settings)) return;
+    let cancelled = false;
+    eventScoring(settings.eventId.trim())
+      .then((method) => {
+        if (!cancelled) setScoring(method);
+      })
+      .catch(() => {
+        // Unreadable: the score screen keeps all ten calls.
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [settings.eventId, settings.token]);
 
   const check = async () => {
     setChecking(true);
@@ -115,6 +138,17 @@ export default function Setup() {
             {result.ok && classes !== null
               ? ` — ${classes} class${classes === 1 ? "" : "es"} found on this event.`
               : ""}
+          </p>
+        ) : null}
+
+        {scoring ? (
+          <p className="hint">
+            eShoe scores this event by{" "}
+            {scoring === "count-all"
+              ? "count-all: both players keep the points they pitch each inning, so six calls are shown."
+              : scoring === "cancellation"
+                ? "cancellation: only the higher score counts each inning, so all ten calls are shown."
+                : "a method this page could not read, so all ten calls are shown."}
           </p>
         ) : null}
 

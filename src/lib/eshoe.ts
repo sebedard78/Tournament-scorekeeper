@@ -512,3 +512,69 @@ export async function leaderBoard(
   if (!ok) throw new Error(`eShoe answered ${status} for the leaderboard`);
   return text;
 }
+
+/** How an inning is scored: cancellation, count-all, or not known yet. */
+export type ScoringMethod = "cancellation" | "count-all" | "unknown";
+
+const SCORING_TTL_MS = 300_000;
+const scoringMemory = new Map<string, { at: number; value: ScoringMethod }>();
+
+/**
+ * Whether the event uses cancellation or count-all scoring.
+ *
+ * The JSON API does not say: `EventClasses` carries only `endAtShoesPoints` and
+ * `gameEndFormat`, and a count-all event still reports `gameEndFormat: 1`. What
+ * does say is eShoe's own event page — `Format | Singles`, `Scoring | Count All`
+ * — which is public, so it is read through the same `/eshoe-web` proxy that
+ * serves the live page. When it cannot be read the last answer this tab saw is
+ * used, and failing that the method is unknown and the calls stay as they are.
+ */
+export async function eventScoring(
+  eventId: string,
+  signal?: AbortSignal,
+): Promise<ScoringMethod> {
+  const key = `ringer.scoring.${eventId}`;
+  const fresh = scoringMemory.get(key);
+  if (fresh && Date.now() - fresh.at < SCORING_TTL_MS) return fresh.value;
+
+  const read = (): ScoringMethod | null => {
+    try {
+      const raw = sessionStorage.getItem(key);
+      if (!raw) return null;
+      const kept = JSON.parse(raw) as { at: number; value: ScoringMethod };
+      scoringMemory.set(key, kept);
+      return kept.value;
+    } catch {
+      return null;
+    }
+  };
+
+  try {
+    const response = await fetch(
+      `/eshoe-web/Home/EventSearch/Event/${encodeURIComponent(eventId)}`,
+      { signal, headers: { Accept: "text/html" } },
+    );
+    if (!response.ok) throw new Error(`eShoe answered ${response.status} for the event page`);
+
+    const page = (await response.text())
+      .replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/gi, " ")
+      .replace(/<[^>]*>/g, " ")
+      .replace(/&nbsp;/gi, " ")
+      .replace(/\s+/g, " ");
+
+    const found = /Scoring\s*(Count\s*-?\s*All|Cancellation)/i.exec(page);
+    if (!found) return "unknown";
+
+    const value: ScoringMethod = /^count/i.test(found[1]) ? "count-all" : "cancellation";
+    scoringMemory.set(key, { at: Date.now(), value });
+    try {
+      sessionStorage.setItem(key, JSON.stringify({ at: Date.now(), value }));
+    } catch {
+      // Storage is a fallback, not a requirement.
+    }
+    return value;
+  } catch (failure) {
+    if (failure instanceof DOMException && failure.name === "AbortError") throw failure;
+    return read() ?? "unknown";
+  }
+}

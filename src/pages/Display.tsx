@@ -1,7 +1,20 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
-import { attempt, courtGames, startGame, type GamePair } from "../lib/eshoe";
-import { applyLiveRows, fetchLiveRows, type LiveRow } from "../lib/live";
+import {
+  attempt,
+  courtGames,
+  leaderBoard,
+  startGame,
+  type GamePair,
+} from "../lib/eshoe";
+import {
+  applyLiveRows,
+  fetchLiveRows,
+  gameSides,
+  parseTeamNames,
+  teamNameFor,
+  type LiveRow,
+} from "../lib/live";
 import { loadedGames } from "../lib/slots";
 import { isConfigured, loadSettings } from "../lib/settings";
 
@@ -13,6 +26,8 @@ type Tile = {
   game: GamePair | null;
   problem: string | null;
   loading: boolean;
+  /** The live page's rows for this game's class, one per pitcher. */
+  live?: LiveRow[];
 };
 
 const message = (failure: unknown) =>
@@ -85,6 +100,8 @@ export default function Display() {
 
   // Games are held across polls so a refresh only reads scores.
   const games = useRef(new Map<string, GamePair>());
+  // Team names change only when an entry does, so they are asked for rarely.
+  const teams = useRef<{ at: number; names: string[] }>({ at: 0, names: [] });
 
   const refresh = useCallback(
     async (signal: AbortSignal) => {
@@ -156,12 +173,27 @@ export default function Display() {
 
       if (signal.aborted) return;
 
+      // A failure here leaves the board showing the pitchers' own names.
+      if (Date.now() - teams.current.at > 60_000) {
+        try {
+          teams.current = {
+            at: Date.now(),
+            names: parseTeamNames(await leaderBoard(settings.eventId.trim(), signal)),
+          };
+        } catch {
+          // keep whatever names were last read
+        }
+      }
+
+      if (signal.aborted) return;
+
       setTiles(
         next.map((entry) =>
           entry.game
             ? {
                 ...entry,
                 game: applyLiveRows(entry.game, rows.get(entry.game.eventClassId) ?? []),
+                live: rows.get(entry.game.eventClassId) ?? [],
               }
             : entry,
         ),
@@ -252,7 +284,7 @@ export default function Display() {
 
       <div className="display-courts">
         {tiles.map((tile) => (
-          <BoardTile key={tile.id} tile={tile} />
+          <BoardTile key={tile.id} tile={tile} teams={teams.current.names} />
         ))}
         {tiles.length === 0 ? (
           <p className="display-waiting">Loading the games…</p>
@@ -262,7 +294,7 @@ export default function Display() {
   );
 }
 
-function BoardTile({ tile }: { tile: Tile }) {
+function BoardTile({ tile, teams }: { tile: Tile; teams: string[] }) {
   if (!tile.game) {
     return (
       <article className="court court-empty">
@@ -276,12 +308,25 @@ function BoardTile({ tile }: { tile: Tile }) {
   }
 
   const game = tile.game;
+  const sides = gameSides(game, tile.live ?? []);
   const leading =
     game.p1Points === game.p2Points
       ? null
       : game.p1Points > game.p2Points
         ? "p1"
         : "p2";
+
+  /** A doubles side is known by its team; the API only knows players. */
+  const sideLabel = (members: LiveRow[], fullName: string) => {
+    if (!sides.doubles) return fullName;
+    return teamNameFor(members, teams) ?? members.map((member) => member.player).join(" & ");
+  };
+
+  /** Each partner's own ringers, so a team total cannot hide whose they were. */
+  const memberLine = (members: LiveRow[]) =>
+    `Ringers: ${members
+      .map((member) => `${member.player.trim().split(/\s+/)[0]} ${member.ringers}`)
+      .join(" · ")}`;
 
   return (
     <article className="court">
@@ -290,13 +335,23 @@ function BoardTile({ tile }: { tile: Tile }) {
       </p>
 
       <div className="court-scores">
-        <div className={leading === "p1" ? "court-player court-leading" : "court-player"}>
-          <span className="court-name">{game.p1FullName}</span>
-          <span className="court-points">{game.p1Forfeit ? "FF" : game.p1Points}</span>
+        <div className="court-side">
+          <div
+            className={leading === "p1" ? "court-player court-leading" : "court-player"}
+          >
+            <span className="court-name">{sideLabel(sides.p1, game.p1FullName)}</span>
+            <span className="court-points">{game.p1Forfeit ? "FF" : game.p1Points}</span>
+          </div>
+          {sides.doubles ? <p className="court-members">{memberLine(sides.p1)}</p> : null}
         </div>
-        <div className={leading === "p2" ? "court-player court-leading" : "court-player"}>
-          <span className="court-name">{game.p2FullName}</span>
-          <span className="court-points">{game.p2Forfeit ? "FF" : game.p2Points}</span>
+        <div className="court-side">
+          <div
+            className={leading === "p2" ? "court-player court-leading" : "court-player"}
+          >
+            <span className="court-name">{sideLabel(sides.p2, game.p2FullName)}</span>
+            <span className="court-points">{game.p2Forfeit ? "FF" : game.p2Points}</span>
+          </div>
+          {sides.doubles ? <p className="court-members">{memberLine(sides.p2)}</p> : null}
         </div>
       </div>
 
