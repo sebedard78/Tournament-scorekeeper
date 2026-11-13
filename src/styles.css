@@ -2294,3 +2294,187 @@ select:focus {
     font-size: 8pt;
   }
 }
+
+/* ---- easier targets while a game is being scored ---- */
+
+/* Score entry and practice are tapped with a thumb at arm's length, so their
+   controls and the two names being scored run well larger than the rest of the
+   app's: sized for a tablet on a scoring table, not for a mouse. */
+
+.score-screen .button {
+  min-height: 2.2rem;
+  padding: 0.25rem 0.8rem;
+  font-size: 0.9rem;
+}
+
+.score-screen .button-tiny {
+  min-height: 1.6rem;
+  padding: 0.15rem 0.5rem;
+  font-size: 0.78rem;
+}
+
+.score-screen .picker-caption {
+  font-size: 0.68rem;
+}
+
+.score-screen .picker-button {
+  min-height: 2.8rem;
+  padding: 0 0.5rem;
+  font-size: 0.95rem;
+}
+
+.score-screen .game-summary {
+  font-size: 0.8rem;
+}
+
+.score-screen .game-player {
+  gap: 0 0.5rem;
+  padding: 0.4rem 0.55rem;
+}
+
+.score-screen .gp-name {
+  font-size: 1.15rem;
+}
+
+.score-screen .gp-meta {
+  font-size: 0.78rem;
+}
+
+.score-screen .gp-points {
+  font-size: 1.75rem;
+}
+
+.score-screen .call-grid {
+  gap: 3px;
+  padding: 0.3rem 0.4rem 0.15rem;
+}
+
+.score-screen .call-button {
+  min-height: 2.9rem;
+  padding: 0.25rem 0.35rem;
+  font-size: 1.05rem;
+  line-height: 1.15;
+}
+
+.score-screen .panel-actions .button {
+  min-height: 2.1rem;
+  padding: 0.2rem 0.6rem;
+  font-size: 0.88rem;
+}
+
+.score-screen .first-pitch {
+  font-size: 0.86rem;
+}
+
+.score-screen .first-pitch .fp-rule {
+  font-size: 0.78rem;
+}
+
+.score-screen .score-target {
+  font-size: 0.86rem;
+}
+
+.score-screen .scoresheet-empty {
+  font-size: 0.86rem;
+}
+
+/* Practice's setup form, and the result it ends with. */
+.score-screen .practice-title {
+  font-size: 1.1rem;
+}
+
+.score-screen .practice-heading {
+  font-size: 0.8rem;
+}
+
+.score-screen .practice-field {
+  font-size: 0.82rem;
+}
+
+.score-screen .practice-field input {
+  min-height: 3rem;
+  font-size: 1.05rem;
+}
+
+.score-screen .practice-option {
+  min-height: 2.9rem;
+  padding: 0.35rem 1.1rem;
+  font-size: 1rem;
+}
+
+.score-screen .practice-note {
+  font-size: 0.8rem;
+}
+
+.score-screen .practice-winner {
+  font-size: 1.25rem;
+}
+
+.score-screen .practice-result-line {
+  font-size: 0.8rem;
+}
+
+.score-screen .practice-stats li {
+  font-size: 0.92rem;
+}
+
+.score-screen .practice-stat-meta {
+  font-size: 0.8rem;
+}
+
+/* Two panels split the width, so their five action buttons carry the short
+   labels at every screen size: one row of buttons keeps the sheet on screen,
+   and the long wording is still there when a single game is being scored. */
+.score-screen-pair .label-long {
+  display: none;
+}
+
+.score-screen-pair .label-short {
+  display: inline;
+}
+
+/* Two games side by side on a phone: the columns stay narrow, so the controls
+   take a smaller step — and the panel scrolls its own contents rather than
+   letting a taller row of buttons push it over the game below. */
+@media (max-width: 620px) {
+  .score-screen-pair .game-panel {
+    overflow-y: auto;
+  }
+
+  .score-screen-pair .picker-button {
+    min-height: 2.2rem;
+    font-size: 0.86rem;
+  }
+
+  .score-screen-pair .game-head .button {
+    min-height: 2.2rem;
+    font-size: 0.82rem;
+  }
+
+  .score-screen-pair .game-player {
+    padding: 0.3rem 0.4rem;
+  }
+
+  .score-screen-pair .gp-name {
+    font-size: 1rem;
+  }
+
+  .score-screen-pair .gp-meta {
+    font-size: 0.7rem;
+  }
+
+  .score-screen-pair .gp-points {
+    font-size: 1.45rem;
+  }
+
+  .score-screen-pair .call-button {
+    min-height: 2.3rem;
+    font-size: 0.82rem;
+  }
+
+  .score-screen-pair .panel-actions .button {
+    min-height: 1.9rem;
+    padding: 0.12rem 0.4rem;
+    font-size: 0.78rem;
+  }
+}

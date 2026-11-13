@@ -779,7 +779,8 @@ function GamePanel({
               disabled={busy || pair.approved}
               onClick={() => void submit((game) => undoLastScore(game))}
             >
-              Undo Last Score
+              <span className="label-long">Undo Last Score</span>
+              <span className="label-short">Undo</span>
             </button>
             <button
               type="button"
@@ -787,7 +788,8 @@ function GamePanel({
               disabled={busy}
               onClick={() => void submit((game) => startGame(game.gameId, game.gameGUID))}
             >
-              Reload Game
+              <span className="label-long">Reload Game</span>
+              <span className="label-short">Reload</span>
             </button>
             <button
               type="button"
@@ -795,11 +797,16 @@ function GamePanel({
               disabled={busy || pair.approved}
               onClick={() => void approve()}
             >
-              {pair.approved
-                ? "Game Approved"
-                : confirmApprove
-                  ? "Confirm Approve Game"
-                  : "Approve Game"}
+              <span className="label-long">
+                {pair.approved
+                  ? "Game Approved"
+                  : confirmApprove
+                    ? "Confirm Approve Game"
+                    : "Approve Game"}
+              </span>
+              <span className="label-short">
+                {pair.approved ? "Approved" : confirmApprove ? "Confirm" : "Approve"}
+              </span>
             </button>
             <button type="button" className="button" onClick={printOnlyThis}>
               <span className="label-long">Print Scoresheet</span>
