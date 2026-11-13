@@ -7,6 +7,8 @@ import Score from "./pages/Score";
 import Leaderboard from "./pages/Leaderboard";
 import Display from "./pages/Display";
 import Practice from "./pages/Practice";
+import Share from "./pages/Share";
+import { applyLinkFromAddress } from "./lib/share";
 import "./styles.css";
 
 // The offline shell. Scores always come live from eShoe; this only keeps the
@@ -19,6 +21,11 @@ if (import.meta.env.PROD && "serviceWorker" in navigator) {
   });
 }
 
+// A link carrying a tournament — a printed code scanned with the phone's own
+// camera — is applied before the first screen is drawn, and taken back out of
+// the address bar so the token is not left in the history.
+applyLinkFromAddress();
+
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <BrowserRouter>
@@ -29,6 +36,7 @@ createRoot(document.getElementById("root")!).render(
           <Route path="/leaderboard" element={<Leaderboard />} />
           <Route path="/display" element={<Display />} />
           <Route path="/practice" element={<Practice />} />
+          <Route path="/qr" element={<Share />} />
           <Route
             path="*"
             element={

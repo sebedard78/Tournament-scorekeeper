@@ -513,6 +513,74 @@ export async function leaderBoard(
   return text;
 }
 
+export type EventDetails = { name: string; director: string };
+
+const DETAILS_TTL_MS = 300_000;
+const detailsMemory = new Map<string, { at: number; value: EventDetails }>();
+
+const plainText = (html: string): string =>
+  html
+    .replace(/<[^>]*>/g, "")
+    .replace(/&nbsp;/gi, " ")
+    .replace(/&amp;/gi, "&")
+    .replace(/&#39;/g, "'")
+    .replace(/&quot;/gi, '"')
+    .replace(/\s+/g, " ")
+    .trim();
+
+/**
+ * The event's name and director, as its public page prints them.
+ *
+ * The JSON API carries the name only per game, so the page is read through the
+ * same `/eshoe-web` proxy the live scores use. When it cannot be read the last
+ * answer this tab saw is used, and failing that the name is empty — a share
+ * sheet without a name is still a working code.
+ */
+export async function eventDetails(
+  eventId: string,
+  signal?: AbortSignal,
+): Promise<EventDetails> {
+  const key = `ringer.event.${eventId}`;
+  const fresh = detailsMemory.get(key);
+  if (fresh && Date.now() - fresh.at < DETAILS_TTL_MS) return fresh.value;
+
+  const stored = (): EventDetails | null => {
+    try {
+      const raw = sessionStorage.getItem(key);
+      if (!raw) return null;
+      const kept = JSON.parse(raw) as { value: EventDetails };
+      detailsMemory.set(key, { at: Date.now(), value: kept.value });
+      return kept.value;
+    } catch {
+      return null;
+    }
+  };
+
+  try {
+    const response = await fetch(
+      `/eshoe-web/Home/EventSearch/Event/${encodeURIComponent(eventId)}`,
+      { signal, headers: { Accept: "text/html" } },
+    );
+    if (!response.ok) throw new Error(`eShoe answered ${response.status} for the event`);
+
+    const html = await response.text();
+    const name = /<h4>\s*Event:\s*<span[^>]*>([\s\S]*?)<\/span>/i.exec(html)?.[1] ?? "";
+    const director = /Director\s*<\/th>\s*<td>([\s\S]*?)<\/td>/i.exec(html)?.[1] ?? "";
+
+    const value: EventDetails = { name: plainText(name), director: plainText(director) };
+    detailsMemory.set(key, { at: Date.now(), value });
+    try {
+      sessionStorage.setItem(key, JSON.stringify({ at: Date.now(), value }));
+    } catch {
+      // Storage is a fallback, not a requirement.
+    }
+    return value;
+  } catch (failure) {
+    if (failure instanceof DOMException && failure.name === "AbortError") throw failure;
+    return stored() ?? { name: "", director: "" };
+  }
+}
+
 /** How an inning is scored: cancellation, count-all, or not known yet. */
 export type ScoringMethod = "cancellation" | "count-all" | "unknown";
 

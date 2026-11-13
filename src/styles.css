@@ -2147,3 +2147,150 @@ select:focus {
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* ---- handing the tournament to another phone ---- */
+
+.qr-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.5rem;
+  overflow: auto;
+}
+
+.qr-card {
+  display: flex;
+  width: 100%;
+  max-width: 23rem;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  background: #fff;
+  text-align: center;
+}
+
+.qr-head {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.qr-logo {
+  height: 2.4rem;
+  width: auto;
+}
+
+.qr-brand {
+  margin: 0;
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.qr-event {
+  margin: 0.2rem 0 0;
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.qr-detail {
+  margin: 0;
+  font-size: 0.7rem;
+  color: var(--muted);
+}
+
+.qr-code {
+  width: 15rem;
+  max-width: 100%;
+}
+
+.qr-code svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.qr-instructions {
+  margin: 0.15rem 0 0;
+  font-size: 0.72rem;
+}
+
+.qr-link {
+  margin: 0;
+  font-size: 0.56rem;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.qr-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.3rem;
+}
+
+.qr-scan {
+  display: flex;
+  width: 100%;
+  max-width: 23rem;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.qr-video {
+  width: 100%;
+  background: #000;
+}
+
+.qr-scan-note {
+  margin: 0;
+  font-size: 0.7rem;
+  color: var(--muted);
+  text-align: center;
+}
+
+/* One sheet of paper: the code, the tournament it belongs to, and nothing of
+   the app around it. */
+@media print {
+  .app-bar,
+  .qr-actions,
+  .qr-scan {
+    display: none !important;
+  }
+
+  .app-body,
+  .qr-page {
+    padding: 0;
+    overflow: visible;
+  }
+
+  .qr-card {
+    max-width: none;
+    padding: 0;
+    border: 0;
+  }
+
+  .qr-code {
+    width: 9cm;
+  }
+
+  .qr-event {
+    font-size: 18pt;
+  }
+
+  .qr-detail,
+  .qr-instructions {
+    font-size: 11pt;
+  }
+
+  .qr-link {
+    font-size: 8pt;
+  }
+}

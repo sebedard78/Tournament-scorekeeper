@@ -267,6 +267,18 @@ export default function Setup() {
           type="button"
           className="button"
           onClick={() => {
+            save();
+            navigate("/qr");
+          }}
+          disabled={!isConfigured(settings)}
+          title="Print a code other devices can scan instead of typing the number and token"
+        >
+          QR code
+        </button>
+        <button
+          type="button"
+          className="button"
+          onClick={() => {
             setSettings({ ...DEFAULT_SETTINGS });
             setResult(null);
             setClasses(null);
