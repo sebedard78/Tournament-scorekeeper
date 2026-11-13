@@ -545,6 +545,29 @@ select:focus {
   opacity: 0.45;
 }
 
+/* Who pitches first this inning. It follows a rule rather than a setting, so
+   the rule is named beside the name it produced. */
+.first-pitch {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.1rem 0.3rem;
+  padding: 0.15rem 0.4rem 0;
+  font-size: 0.68rem;
+  color: var(--muted);
+}
+
+.first-pitch .fp-name {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.first-pitch .fp-rule {
+  margin-left: auto;
+  font-size: 0.62rem;
+}
+
 .score-target {
   display: flex;
   flex: 0 0 auto;

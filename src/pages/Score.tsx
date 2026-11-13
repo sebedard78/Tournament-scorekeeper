@@ -19,6 +19,13 @@ import {
   type ScoringMethod,
 } from "../lib/eshoe";
 import { EMPTY_SLOT, loadedGames, readSlots, saveSlot, type Slot } from "../lib/slots";
+import {
+  pitchOrder,
+  readStartPitch,
+  saveStartPitch,
+  type PitchRule,
+  type Side,
+} from "../lib/firstPitch";
 import { isConfigured, loadSettings, panelCount } from "../lib/settings";
 
 const message = (failure: unknown) =>
@@ -458,6 +465,39 @@ function GamePanel({
   const eshoeShoesMatch =
     pair !== null && pair.p1Shoes === eshoeShoes && pair.p2Shoes === eshoeShoes;
 
+  // Count-all and handicap games run alternate first pitch whichever contestant
+  // scored; an ordinary game runs cancellation. Handicap is read from the
+  // players themselves, since eShoe sends no flag for the game.
+  const handicap =
+    (pair?.p1Handicap ?? 0) > 0 || (pair?.p2Handicap ?? 0) > 0;
+  const pitchRule: PitchRule =
+    countAll || handicap ? "alternate" : "cancellation";
+
+  const [startSide, setStartSide] = useState<Side>(1);
+
+  // A game's flip is read once, when it is loaded; scoring never re-reads it.
+  useEffect(() => {
+    if (!pair?.gameGUID) return;
+    setStartSide(readStartPitch(pair.gameGUID));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pair?.gameGUID]);
+
+  const order = useMemo(
+    () => pitchOrder(sheetRows, startSide, pitchRule),
+    [sheetRows, startSide, pitchRule],
+  );
+  const inning = sheetRows.length + 1;
+  const firstSide = order[order.length - 1];
+  const firstPitcher = (firstSide === 1 ? pair?.p1FullName : pair?.p2FullName) ?? "";
+
+  // The scoresheet is the record of what was pitched, so the opening flip is
+  // the one thing that cannot be recomputed from it.
+  const flipFirstPitch = () => {
+    const next: Side = startSide === 1 ? 2 : 1;
+    setStartSide(next);
+    if (pair) saveStartPitch(pair.gameGUID, next);
+  };
+
   // Keep the newest frame in view. The sheet stays pinned to the bottom while
   // the scorekeeper has not scrolled up, and re-flows (a picker opening, the
   // phone turning) do not push the latest frame out of sight.
@@ -648,6 +688,27 @@ function GamePanel({
 
       {pair ? (
         <>
+          <div className="first-pitch">
+            <span className="fp-label">Pitches first</span>
+            <span className="fp-name">{firstPitcher}</span>
+            <button
+              type="button"
+              className="button button-tiny"
+              onClick={flipFirstPitch}
+              title="The flip went the other way"
+            >
+              Flip
+            </button>
+            <span className="fp-rule">
+              Inning {inning} ·{" "}
+              {pitchRule === "alternate"
+                ? handicap
+                  ? "alternate first pitch (handicap)"
+                  : "alternate first pitch (count all)"
+                : "scorer pitches first"}
+            </span>
+          </div>
+
           <div className="game-players">
             <PlayerButton
               name={pair.p1FullName}
