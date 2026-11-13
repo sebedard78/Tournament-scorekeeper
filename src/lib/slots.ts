@@ -19,14 +19,24 @@ export const EMPTY_SLOT: Slot = {
 
 const KEY = "ringer.slots.v1";
 
+/** One slot per panel the score screen can show, so every panel remembers its
+ *  own game however many are being scored. */
+const SLOT_COUNT = 4;
+
+const emptySlots = () =>
+  Array.from({ length: SLOT_COUNT }, () => ({ ...EMPTY_SLOT }));
+
 export function readSlots(): Slot[] {
   try {
     const raw = sessionStorage.getItem(KEY);
-    if (!raw) return [{ ...EMPTY_SLOT }, { ...EMPTY_SLOT }];
+    if (!raw) return emptySlots();
     const parsed = JSON.parse(raw) as Partial<Slot>[];
-    return [0, 1].map((index) => ({ ...EMPTY_SLOT, ...(parsed?.[index] ?? {}) }));
+    return Array.from({ length: SLOT_COUNT }, (_, index) => ({
+      ...EMPTY_SLOT,
+      ...(parsed?.[index] ?? {}),
+    }));
   } catch {
-    return [{ ...EMPTY_SLOT }, { ...EMPTY_SLOT }];
+    return emptySlots();
   }
 }
 

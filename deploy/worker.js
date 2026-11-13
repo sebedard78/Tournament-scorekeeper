@@ -40,6 +40,19 @@ export default {
       );
     }
 
-    return env.ASSETS.fetch(request);
+    const response = await env.ASSETS.fetch(request);
+
+    // The app shell is one small HTML file that names the current build, so it
+    // must never sit in a cache: a stale copy pins an old build behind it.
+    const type = response.headers.get("content-type") ?? "";
+    if (!type.includes("text/html")) return response;
+
+    const headers = new Headers(response.headers);
+    headers.set("cache-control", "no-cache");
+    return new Response(response.body, {
+      status: response.status,
+      statusText: response.statusText,
+      headers,
+    });
   },
 };

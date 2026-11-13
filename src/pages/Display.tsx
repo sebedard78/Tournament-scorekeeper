@@ -1,4 +1,11 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import {
   attempt,
@@ -15,6 +22,7 @@ import {
   teamNameFor,
   type LiveRow,
 } from "../lib/live";
+import { FitCell } from "../components/FitCell";
 import { loadedGames } from "../lib/slots";
 import { isConfigured, loadSettings } from "../lib/settings";
 
@@ -32,6 +40,10 @@ type Tile = {
 
 const message = (failure: unknown) =>
   failure instanceof Error ? failure.message : String(failure);
+
+/** Keep a Setup value inside the range the board can actually draw. */
+const within = (value: number, low: number, high: number) =>
+  Number.isFinite(value) ? Math.min(Math.max(value, low), high) : low;
 
 /** The first game in a court's draw that has not been signed off. */
 async function currentGame(classId: number, court: number): Promise<GamePair | null> {
@@ -69,6 +81,30 @@ export default function Display() {
   const [params] = useSearchParams();
   const configured = isConfigured(settings);
 
+  // Setup's scoreboard controls, read the way the Windows scoreboard read them:
+  // Mode turns the board for where it stands on the wall, Score Panel Size is
+  // the share of each column the two scores take (the names and the shoe line
+  // share the rest), and Panel Font Size scales the type around the fit.
+  const boardMode = within(Number(settings.mode) || 1, 1, 4);
+  const panelSize = within(Number(settings.panelSize) || 60, 20, 80);
+  const nameSize = within(Number(settings.fontSize) || 30, 10, 120);
+  const thinRow = (100 - panelSize) / 3;
+  // The Windows board had no font setting: it sized every line to fill its box.
+  // Panel Font Size scales that fit back down, so 30 fills the panel.
+  const boardFit = Math.min(1, nameSize / 30);
+  const boardStyle = {
+    "--board-rows": `${thinRow}fr ${panelSize / 2}fr ${thinRow}fr ${panelSize / 2}fr ${thinRow}fr`,
+  } as CSSProperties;
+
+  // A board popped out to its own window keeps the scorekeeper's screen free.
+  const popOut = () => {
+    window.open(
+      window.location.href,
+      "ringer-board",
+      "popup=yes,width=1280,height=720",
+    );
+  };
+
   const classId = Number(params.get("class") ?? 0);
   const courtList = (params.get("courts") ?? "1,2")
     .split(",")
@@ -91,6 +127,9 @@ export default function Display() {
 
   const gameKey = specs.map((spec) => `${spec.gameId}:${spec.gameGUID}`).join(",");
   const mode = specs.length > 0 ? "games" : "courts";
+  // What the board is about to draw, so the layout is right before the games
+  // answer rather than reflowing once they do.
+  const boardCount = mode === "games" ? specs.length : courtList.length;
   const valid =
     mode === "games" || (Number.isInteger(classId) && classId > 0 && courtList.length > 0);
 
@@ -264,8 +303,31 @@ export default function Display() {
     );
   }
 
+  // One column per game, as the Windows board drew them, four at the most.
+  const boardColumns = Math.min(Math.max(boardCount, 1), 4);
+
+  const board = (
+    <div
+      className="display-courts"
+      style={{ "--board-cols": String(boardColumns) } as CSSProperties}
+    >
+      {tiles.map((tile, index) => (
+        <BoardTile
+          key={tile.id}
+          tile={tile}
+          teams={teams.current.names}
+          position={(index % 4) + 1}
+          factor={boardFit}
+        />
+      ))}
+      {tiles.length === 0 ? (
+        <p className="display-waiting">Loading the games…</p>
+      ) : null}
+    </div>
+  );
+
   return (
-    <div className="display">
+    <div className={`display display-mode-${boardMode}`} style={boardStyle}>
       <div className="display-bar">
         <span className="display-title">Court Board</span>
         <span className="display-status">
@@ -275,6 +337,11 @@ export default function Display() {
               ? `Updated ${updatedAt.toLocaleTimeString()}`
               : "Connecting…"}
         </span>
+        {window.opener ? null : (
+          <button type="button" className="display-pop" onClick={popOut}>
+            Pop Out
+          </button>
+        )}
         <Link className="display-link" to="/score">
           Score Entry
         </Link>
@@ -282,22 +349,30 @@ export default function Display() {
 
       {error ? <p className="display-error">{error}</p> : null}
 
-      <div className="display-courts">
-        {tiles.map((tile) => (
-          <BoardTile key={tile.id} tile={tile} teams={teams.current.names} />
-        ))}
-        {tiles.length === 0 ? (
-          <p className="display-waiting">Loading the games…</p>
-        ) : null}
+      <div className="display-board">
+        <div className="board-half">{board}</div>
+        {/* Back to back: the same games a second time, turned to face the other
+            way, for a display read from both sides. */}
+        {boardMode >= 3 ? <div className="board-half">{board}</div> : null}
       </div>
     </div>
   );
 }
 
-function BoardTile({ tile, teams }: { tile: Tile; teams: string[] }) {
+function BoardTile({
+  tile,
+  teams,
+  position,
+  factor,
+}: {
+  tile: Tile;
+  teams: string[];
+  position: number;
+  factor: number;
+}) {
   if (!tile.game) {
     return (
-      <article className="court court-empty">
+      <article className={`court court-colour-${position} court-empty`}>
         <p className="court-label">{tile.label}</p>
         <p className="court-none">
           {tile.problem ??
@@ -309,12 +384,6 @@ function BoardTile({ tile, teams }: { tile: Tile; teams: string[] }) {
 
   const game = tile.game;
   const sides = gameSides(game, tile.live ?? []);
-  const leading =
-    game.p1Points === game.p2Points
-      ? null
-      : game.p1Points > game.p2Points
-        ? "p1"
-        : "p2";
 
   /** A doubles side is known by its team; the API only knows players. */
   const sideLabel = (members: LiveRow[], fullName: string) => {
@@ -328,36 +397,36 @@ function BoardTile({ tile, teams }: { tile: Tile; teams: string[] }) {
       .map((member) => `${member.player.trim().split(/\s+/)[0]} ${member.ringers}`)
       .join(" · ")}`;
 
+  /** One side of a column: the name, and their own ringers when they are two. */
+  const nameCell = (members: LiveRow[], fullName: string) => (
+    <FitCell className="court-name" factor={factor}>
+      <span className="court-name-text">{sideLabel(members, fullName)}</span>
+      {sides.doubles ? (
+        <span className="court-members">{memberLine(members)}</span>
+      ) : null}
+    </FitCell>
+  );
+
+  const scoreCell = (forfeit: boolean, points: number) => (
+    <FitCell className="court-points" factor={factor}>
+      <span>{forfeit ? "FF" : points}</span>
+    </FitCell>
+  );
+
+  // Court, shoes and both ringers, spaced as the Windows board printed them.
+  const shoes = `${game.court}.  ${game.p1Shoes || game.p2Shoes}   ${game.p1Ringers}  ${game.p2Ringers}`;
+
   return (
-    <article className="court">
-      <p className="court-label">
-        Court {game.court} · Game {game.game} · Class {game.classCode}
-      </p>
-
-      <div className="court-scores">
-        <div className="court-side">
-          <div
-            className={leading === "p1" ? "court-player court-leading" : "court-player"}
-          >
-            <span className="court-name">{sideLabel(sides.p1, game.p1FullName)}</span>
-            <span className="court-points">{game.p1Forfeit ? "FF" : game.p1Points}</span>
-          </div>
-          {sides.doubles ? <p className="court-members">{memberLine(sides.p1)}</p> : null}
-        </div>
-        <div className="court-side">
-          <div
-            className={leading === "p2" ? "court-player court-leading" : "court-player"}
-          >
-            <span className="court-name">{sideLabel(sides.p2, game.p2FullName)}</span>
-            <span className="court-points">{game.p2Forfeit ? "FF" : game.p2Points}</span>
-          </div>
-          {sides.doubles ? <p className="court-members">{memberLine(sides.p2)}</p> : null}
-        </div>
-      </div>
-
-      <p className="court-footer">
-        {game.court}. {game.p1Shoes || game.p2Shoes} {game.p1Ringers} {game.p2Ringers}
-      </p>
+    // The five lines of the Windows board: name, score, name, score, then the
+    // court, the shoe count and both ringers.
+    <article className={`court court-colour-${position}`}>
+      {nameCell(sides.p1, game.p1FullName)}
+      {scoreCell(game.p1Forfeit, game.p1Points)}
+      {nameCell(sides.p2, game.p2FullName)}
+      {scoreCell(game.p2Forfeit, game.p2Points)}
+      <FitCell className="court-shoes" factor={factor}>
+        <span>{shoes}</span>
+      </FitCell>
     </article>
   );
 }

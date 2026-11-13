@@ -10,46 +10,53 @@ const LINKS = [
 export function Shell({ children }: { children: React.ReactNode }) {
   const settings = loadSettings();
   const { pathname } = useLocation();
+  // The scoreboard is a wall display: it gets the whole screen, with no app bar
+  // above it, and its own bar only for popping out and getting back.
+  const board = pathname === "/display";
 
   return (
     <div className="app">
-      <header className="app-bar">
-        <span className="app-name">Ringer</span>
-        <span className="app-sub">eShoe scorekeeper</span>
+      {board ? null : (
+        <header className="app-bar">
+          {/* The association's badge stands where the app name used to. */}
+          <img
+            className="app-logo"
+            src="/nhpa-logo.png"
+            alt="National Horseshoe Pitchers Association"
+          />
+          <span className="app-sub">eShoe scorekeeper</span>
 
-        <nav className="app-nav">
-          {LINKS.map((link) => (
+          <nav className="app-nav">
+            {LINKS.map((link) => (
+              <NavLink
+                key={link.to}
+                to={link.to}
+                className={({ isActive }) =>
+                  isActive ? "nav-link nav-link-active" : "nav-link"
+                }
+              >
+                {link.label}
+              </NavLink>
+            ))}
             <NavLink
-              key={link.to}
-              to={link.to}
+              to="/"
               className={({ isActive }) =>
                 isActive ? "nav-link nav-link-active" : "nav-link"
               }
             >
-              {link.label}
+              Setup
             </NavLink>
-          ))}
-          <NavLink
-            to="/"
-            className={({ isActive }) =>
-              isActive ? "nav-link nav-link-active" : "nav-link"
-            }
-          >
-            Setup
-          </NavLink>
-        </nav>
+          </nav>
 
-        <span className="app-status">
-          {isConfigured(settings)
-            ? `Tournament ${settings.eventId.trim()}`
-            : "Not configured"}
-        </span>
-      </header>
+          <span className="app-status">
+            {isConfigured(settings)
+              ? `Tournament ${settings.eventId.trim()}`
+              : "Not configured"}
+          </span>
+        </header>
+      )}
 
-      {/* The display is shown full-screen, without the app bar. */}
-      <div className={pathname === "/display" ? "app-body app-body-wide" : "app-body"}>
-        {children}
-      </div>
+      <div className={board ? "app-body app-body-wide" : "app-body"}>{children}</div>
     </div>
   );
 }

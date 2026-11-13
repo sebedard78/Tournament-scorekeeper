@@ -64,6 +64,14 @@ body {
   text-transform: uppercase;
 }
 
+/* NHPA's shield in the top left corner, in place of the app name. Its paper
+   white is cut away in the icon script, so it sits straight on the bar. */
+.app-logo {
+  height: 2.25rem;
+  width: auto;
+  align-self: center;
+}
+
 .app-sub {
   font-size: 0.74rem;
   color: var(--muted);
@@ -810,89 +818,123 @@ select:focus {
   font-size: 0.8rem;
 }
 
+/* The Windows board is a black screen split into one column per game, each
+   column in its own colour, and every column is the same five lines: the first
+   player's name, their score, the second player's name, their score, then the
+   court, the shoe count and both ringers. */
 .display-courts {
   display: grid;
   flex: 1 1 auto;
   min-height: 0;
-  grid-template-columns: 1fr 1fr;
-  overflow: auto;
+  grid-template-columns: repeat(var(--board-cols, 2), minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1fr);
+  gap: 2px;
+  background: #000;
+  font-family: "Microsoft Sans Serif", "Segoe UI", Tahoma, sans-serif;
+  overflow: hidden;
 }
 
 .court {
-  display: flex;
+  display: grid;
+  min-width: 0;
   min-height: 0;
-  flex-direction: column;
-  padding: 0.9rem 1.2rem;
-  border-right: 1px solid #232b33;
+  /* Score Panel Size: the two scores take that share of the column, and the
+     names and the shoe line share what is left, as the Windows board did. */
+  grid-template-rows: var(--board-rows, 20fr 20fr 20fr 20fr 20fr);
+  gap: 2px;
+  padding: 3px;
+  background: #000;
+  color: #ff0000;
 }
 
-.court:last-child {
-  border-right: none;
+/* The column colours, in the order the Windows board used them. */
+.court-colour-1 {
+  color: #ff0000;
+}
+
+.court-colour-2 {
+  color: #ffffff;
+}
+
+.court-colour-3 {
+  color: #0000ff;
+}
+
+.court-colour-4 {
+  color: #c0c0c0;
+}
+
+/* Every line is a box of its own, bordered the way the Windows panel drew its
+   cells. FitCell sizes the text inside to fill the box, which is what the
+   Windows board did on every paint. */
+.court-name,
+.court-points,
+.court-shoes {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  border: 2px solid #c0c0c0;
+  line-height: 1;
+}
+
+/* Names start at the left edge, as the Windows board's name boxes did; the
+   scores and the shoe line sit centred in theirs. */
+.court-name {
+  justify-content: flex-start;
+  text-align: left;
+}
+
+.court-points,
+.court-shoes {
+  justify-content: center;
+  text-align: center;
+}
+
+/* The fitted line keeps its own width, so measuring it can see how much room
+   it still needs instead of being squeezed into the box. */
+.court-fit {
+  display: inline-flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  gap: 0.08em;
+  white-space: nowrap;
+}
+
+.court-name .court-fit {
+  align-items: flex-start;
+}
+
+.court-points .court-fit,
+.court-shoes .court-fit {
+  align-items: center;
+  font-variant-numeric: tabular-nums;
 }
 
 .court-label {
-  flex: 0 0 auto;
-  margin: 0 0 0.7rem;
-  font-size: 0.8rem;
-  letter-spacing: 0.16em;
-  color: #c9a07f;
-  text-transform: uppercase;
-}
-
-.court-scores {
-  display: flex;
-  flex: 1 1 auto;
-  min-height: 0;
-  flex-direction: column;
-  justify-content: center;
-  gap: 1rem;
-}
-
-.court-player {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 1rem;
-}
-
-.court-name {
-  overflow: hidden;
-  font-size: clamp(1.3rem, 3vw, 2.6rem);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: #9aa6b2;
-}
-
-.court-points {
-  font-size: clamp(2.8rem, 7vw, 6.5rem);
-  font-variant-numeric: tabular-nums;
-  font-weight: 300;
-  line-height: 0.9;
-  color: #9aa6b2;
-}
-
-.court-leading .court-name {
-  color: #f2f4f6;
-}
-
-.court-leading .court-points {
-  color: #e08a4f;
-}
-
-.court-footer {
-  flex: 0 0 auto;
-  margin: 0.9rem 0 0;
-  padding-top: 0.6rem;
-  border-top: 1px solid #232b33;
-  font-size: 1rem;
-  font-variant-numeric: tabular-nums;
+  margin: 0;
+  font-size: 0.95rem;
   letter-spacing: 0.12em;
-  color: #9aa6b2;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+
+.court-none {
+  margin: 0;
+  font-size: 1rem;
+  opacity: 0.7;
 }
 
 .court-empty {
-  justify-content: center;
+  grid-template-rows: none;
+  align-content: center;
+  gap: 0.6rem;
 }
+
+
 
 .court-none,
 .display-waiting,
@@ -925,17 +967,15 @@ select:focus {
     grid-template-rows: 1fr 1fr;
   }
 
+  /* A phone cannot read four columns across: back to one per row, keeping the
+     column look inside each. */
   .display-courts {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: repeat(var(--board-cols, 2), minmax(0, 1fr));
   }
 
   .call-grid {
     grid-template-columns: repeat(3, 1fr);
-  }
-
-  .court {
-    border-right: none;
-    border-bottom: 1px solid #232b33;
   }
 }
 
@@ -948,7 +988,8 @@ select:focus {
   }
 
   .display-courts {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(var(--board-cols, 2), minmax(0, 1fr));
+    grid-template-rows: minmax(0, 1fr);
   }
 
   .call-grid {
@@ -1817,15 +1858,13 @@ select:focus {
   gap: 0.15rem;
 }
 
+/* Each partner's own ringers, under the team name they add up to. */
 .court-members {
-  overflow: hidden;
-  margin: 0;
-  font-size: clamp(0.85rem, 1.7vw, 1.45rem);
+  font-size: 0.38em;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.03em;
-  color: #7f8b97;
-  text-overflow: ellipsis;
   white-space: nowrap;
+  opacity: 0.75;
 }
 
 /* Count-all has six calls, so they sit three to a row rather than leaving one
@@ -1835,6 +1874,109 @@ select:focus {
 }
 
 /* ---- the shoe count for eShoe (count-all) ---- */
+
+/* ---- three and four games at once ---- */
+
+/* A panel shrinks badly: at a third of the height the calls and the sheet both
+   stop being usable. So the games past the second pair are put on another
+   page of the same size — the score screen scrolls instead of dividing the
+   height between more panels. */
+.score-screen-multi {
+  grid-template-columns: 1fr;
+  grid-template-rows: none;
+  grid-auto-rows: 100%;
+  align-content: start;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* One screen's worth of panels, laid out exactly like the two-game screen. */
+.score-page {
+  display: grid;
+  min-height: 0;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.45rem;
+}
+
+@media (max-width: 820px) {
+  .score-page {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr 1fr;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 620px) {
+  .score-page {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: 1fr;
+  }
+}
+
+/* Three games leaves one on the second page, so that one takes the height. */
+.score-page:has(> .game-panel:only-child) {
+  grid-template-rows: 1fr;
+}
+
+/* ---- the board's shape: Setup's scoreboard controls ---- */
+
+/* One half is the whole board. The back-to-back modes add a second half with
+   the same games turned the other way, so a display standing between two
+   groups reads correctly from both sides. */
+.display-board {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  flex-direction: column;
+}
+
+.board-half {
+  display: flex;
+  flex: 1 1 0;
+  min-height: 0;
+  flex-direction: column;
+}
+
+/* Two scoreboards side by side, the right one facing the other way. */
+.display-mode-4 .display-board {
+  flex-direction: row;
+}
+
+.display-mode-3 .board-half + .board-half,
+.display-mode-4 .board-half + .board-half {
+  transform: rotate(180deg);
+}
+
+.display-mode-4 .board-half + .board-half {
+  border-left: 1px solid #2a323b;
+}
+
+/* Facing away from the laptop: the whole board stands on its head, so the
+   audience on the far side reads it the right way up. */
+.display-mode-2 .display-board {
+  transform: rotate(180deg);
+}
+
+/* A second screen gets the board in its own window, out of this one's way. */
+.display-pop {
+  margin-left: auto;
+  padding: 0.15rem 0.5rem;
+  border: 1px solid #3a444f;
+  border-radius: 3px;
+  background: #1a2129;
+  color: #e6ebf0;
+  font: inherit;
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+
+.display-pop:hover {
+  background: #222b34;
+}
+
+.display-pop + .display-link {
+  margin-left: 0.6rem;
+}
 
 /* eShoe adds two shoes for every call rather than every inning, so a count-all
    game reads double there. This sits under the sheet with the figure to type,

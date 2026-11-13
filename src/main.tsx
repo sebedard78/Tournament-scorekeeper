@@ -8,6 +8,16 @@ import Leaderboard from "./pages/Leaderboard";
 import Display from "./pages/Display";
 import "./styles.css";
 
+// The offline shell. Scores always come live from eShoe; this only keeps the
+// app itself available when the network is not.
+if (import.meta.env.PROD && "serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    void navigator.serviceWorker.register("/sw.js").catch(() => {
+      // Without it the app still works, just not offline.
+    });
+  });
+}
+
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <BrowserRouter>

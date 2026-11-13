@@ -178,6 +178,15 @@ export default function Setup() {
                 </option>
               ))}
             </select>
+            <span className="hint">
+              {settings.mode === "2"
+                ? "The board is drawn upside down, for a screen read from the far side."
+                : settings.mode === "3"
+                  ? "Two boards, one above the other, the lower one upside down."
+                  : settings.mode === "4"
+                    ? "Two boards side by side, the right-hand one upside down."
+                    : "One board, the right way up."}
+            </span>
           </div>
         </div>
 
@@ -202,7 +211,9 @@ export default function Setup() {
             <span className="hint">
               {settings.panels === "1"
                 ? "One panel with one set of calls."
-                : "Two panels, one set of calls each."}
+                : settings.panels === "2"
+                  ? "Two panels, one set of calls each."
+                  : "The panels keep their size and the screen scrolls to the rest."}
             </span>
           </div>
         </div>
@@ -217,7 +228,11 @@ export default function Setup() {
               onChange={(event) => update({ panelSize: event.target.value })}
               className="input-short"
             />
-            <span className="hint">20 to 80</span>
+            <span className="hint">
+              20 to 80 — the share of each column the two scores take, with the
+              names and shoe line sharing the rest; 60 is the Windows board's
+              split, 40 gives every row the same height
+            </span>
           </div>
         </div>
 
@@ -231,7 +246,10 @@ export default function Setup() {
               onChange={(event) => update({ fontSize: event.target.value })}
               className="input-short"
             />
-            <span className="hint">Size of the player names on the display</span>
+            <span className="hint">
+              The board already fills each box on any screen; this scales that
+              fit back down. 30 keeps it filling the panel
+            </span>
           </div>
         </div>
 

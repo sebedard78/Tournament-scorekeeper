@@ -157,15 +157,30 @@ export default function Score() {
     );
   }
 
-  // Setup decides whether one game or two are being scored.
+  // Setup decides how many games are being scored: one, two, or up to four.
+  // Past two, the panels keep the size they have in the two-up layout and the
+  // screen scrolls, because a smaller panel is not worth scoring on.
   const panels = panelCount(settings);
+  const layout =
+    panels === 1
+      ? "score-screen score-screen-single"
+      : panels === 2
+        ? "score-screen score-screen-pair"
+        : "score-screen score-screen-pair score-screen-multi";
+
+  const panel = (index: number) => (
+    <GamePanel
+      key={index}
+      index={index}
+      classes={classes}
+      eventId={settings.eventId.trim()}
+      scoring={scoring}
+    />
+  );
+  const indexes = Array.from({ length: panels }, (_, index) => index);
 
   return (
-    <div
-      className={
-        panels === 2 ? "score-screen score-screen-pair" : "score-screen score-screen-single"
-      }
-    >
+    <div className={layout}>
       {problem ? (
         <p className="reply reply-bad score-problem">
           {problem}
@@ -178,15 +193,15 @@ export default function Score() {
           </button>
         </p>
       ) : null}
-      {Array.from({ length: panels }, (_, index) => (
-        <GamePanel
-          key={index}
-          index={index}
-          classes={classes}
-          eventId={settings.eventId.trim()}
-          scoring={scoring}
-        />
-      ))}
+      {/* Past two games the panels are grouped two to a page, so each keeps the
+          size it has when two are on screen and the third is a scroll away. */}
+      {panels <= 2
+        ? indexes.map(panel)
+        : Array.from({ length: Math.ceil(panels / 2) }, (_, page) => (
+            <div className="score-page" key={`page-${page}`}>
+              {indexes.slice(page * 2, page * 2 + 2).map(panel)}
+            </div>
+          ))}
     </div>
   );
 }

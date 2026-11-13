@@ -17,7 +17,7 @@ export type RingerSettings = {
   panelSize: string;
   /** Windows calls this "Panel Font Size". */
   fontSize: string;
-  /** How many games are scored at once: "1" or "2". */
+  /** How many games are scored at once: "1" to "4". */
   panels: string;
 };
 
@@ -28,20 +28,24 @@ export const DEFAULT_SETTINGS: RingerSettings = {
   token: "",
   scorekeeper: "",
   mode: "2",
-  panelSize: "40",
+  panelSize: "60",
   fontSize: "30",
   panels: "2",
 };
 
-/** The choice offered on setup: score one game at a time, or two at once. */
+/** The choice offered on setup: one game at a time, up to four at once. */
 export const PANEL_CHOICES = [
   { id: "1", label: "One game" },
   { id: "2", label: "Two games" },
+  { id: "3", label: "Three games" },
+  { id: "4", label: "Four games" },
 ];
 
-/** How many score panels the score screen shows. */
-export function panelCount(settings: RingerSettings): 1 | 2 {
-  return settings.panels === "1" ? 1 : 2;
+/** How many score panels the score screen shows. Four is the most it draws. */
+export function panelCount(settings: RingerSettings): 1 | 2 | 3 | 4 {
+  const asked = Math.trunc(Number(settings.panels));
+  if (!Number.isFinite(asked)) return 2;
+  return Math.min(Math.max(asked, 1), 4) as 1 | 2 | 3 | 4;
 }
 
 export const SCOREBOARD_MODES = [
