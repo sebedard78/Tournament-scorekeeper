@@ -6,6 +6,7 @@ import Setup from "./pages/Setup";
 import Score from "./pages/Score";
 import Leaderboard from "./pages/Leaderboard";
 import Display from "./pages/Display";
+import Practice from "./pages/Practice";
 import "./styles.css";
 
 // The offline shell. Scores always come live from eShoe; this only keeps the
@@ -27,6 +28,7 @@ createRoot(document.getElementById("root")!).render(
           <Route path="/score" element={<Score />} />
           <Route path="/leaderboard" element={<Leaderboard />} />
           <Route path="/display" element={<Display />} />
+          <Route path="/practice" element={<Practice />} />
           <Route
             path="*"
             element={

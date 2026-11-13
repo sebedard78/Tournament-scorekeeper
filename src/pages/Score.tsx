@@ -160,6 +160,11 @@ export default function Score() {
         <Link className="button button-primary" to="/">
           Open System Setup
         </Link>
+        <p>
+          <Link className="button" to="/practice">
+            Practice game
+          </Link>
+        </p>
       </div>
     );
   }

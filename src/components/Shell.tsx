@@ -5,6 +5,7 @@ const LINKS = [
   { to: "/score", label: "Score Entry" },
   { to: "/display", label: "Scoreboard" },
   { to: "/leaderboard", label: "Leaderboard" },
+  { to: "/practice", label: "Practice" },
 ];
 
 export function Shell({ children }: { children: React.ReactNode }) {
