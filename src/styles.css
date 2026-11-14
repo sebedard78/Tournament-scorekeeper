@@ -2478,3 +2478,43 @@ select:focus {
     font-size: 0.78rem;
   }
 }
+
+/* ---- the sponsor's spot ---- */
+
+/* Chosen on the setup screen, drawn on the leaderboard under the heading. */
+.leaderboard-sponsor {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding: 0.5rem 0.25rem 0;
+}
+
+.sponsor-caption {
+  font-size: 0.62rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.sponsor-logo {
+  max-width: 14rem;
+  max-height: 4.5rem;
+  object-fit: contain;
+}
+
+.sponsor-preview {
+  max-width: 8rem;
+  max-height: 3rem;
+  padding: 2px;
+  border: 1px solid var(--line-soft);
+  background: #fff;
+  object-fit: contain;
+}
+
+/* A file picker is not a text field: it keeps its own width. */
+.field-control input.input-file {
+  min-width: 0;
+  flex: 0 1 auto;
+  font-size: 0.72rem;
+}

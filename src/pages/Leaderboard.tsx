@@ -72,6 +72,19 @@ export default function Leaderboard() {
         </span>
       </div>
 
+      {/* The sponsor's spot: set up on the setup screen, drawn under the heading
+          so it reads as part of the event rather than as an advert. */}
+      {settings.sponsorLogo ? (
+        <div className="leaderboard-sponsor">
+          <span className="sponsor-caption">Sponsored by</span>
+          <img
+            className="sponsor-logo"
+            src={settings.sponsorLogo}
+            alt="Sponsor of this event"
+          />
+        </div>
+      ) : null}
+
       {error ? <p className="reply reply-bad">{error}</p> : null}
 
       {classes.map((entry) => {

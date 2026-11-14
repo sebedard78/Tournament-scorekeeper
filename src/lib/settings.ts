@@ -19,6 +19,8 @@ export type RingerSettings = {
   fontSize: string;
   /** How many games are scored at once: "1" to "4". */
   panels: string;
+  /** A sponsor's logo as a data URL, drawn on the leaderboard. */
+  sponsorLogo: string;
 };
 
 const KEY = "ringer.setup.v1";
@@ -31,6 +33,7 @@ export const DEFAULT_SETTINGS: RingerSettings = {
   panelSize: "60",
   fontSize: "30",
   panels: "2",
+  sponsorLogo: "",
 };
 
 /** The choice offered on setup: one game at a time, up to four at once. */
