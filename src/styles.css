@@ -2256,42 +2256,80 @@ select:focus {
   text-align: center;
 }
 
-/* One sheet of paper: the code, the tournament it belongs to, and nothing of
-   the app around it. */
+/* One sheet of Letter paper: the code fills the page, the tournament's own name
+   sits over it, and nothing of the app is printed around them. */
+@page {
+  size: letter;
+  margin: 10mm;
+}
+
 @media print {
+  body,
+  .app-body,
+  .qr-page {
+    height: 100%;
+    padding: 0;
+    overflow: visible;
+    background: #fff;
+  }
+
   .app-bar,
   .qr-actions,
   .qr-scan {
     display: none !important;
   }
 
-  .app-body,
+  /* Letter is 27.9cm tall; with 10mm margins a sheet has 25.9cm to fill. */
   .qr-page {
-    padding: 0;
-    overflow: visible;
+    justify-content: center;
+    gap: 0;
   }
 
   .qr-card {
+    width: 100%;
     max-width: none;
+    min-height: 25.4cm;
+    justify-content: center;
+    gap: 0.3cm;
     padding: 0;
     border: 0;
   }
 
-  .qr-code {
-    width: 9cm;
+  .qr-head {
+    gap: 0.6cm;
+  }
+
+  .qr-logo {
+    height: 3.2cm;
+  }
+
+  .qr-brand {
+    font-size: 16pt;
+    letter-spacing: 0.16em;
   }
 
   .qr-event {
-    font-size: 18pt;
+    margin: 0.4cm 0 0;
+    font-size: 34pt;
   }
 
-  .qr-detail,
+  .qr-detail {
+    font-size: 19pt;
+  }
+
+  .qr-code {
+    width: 15.5cm;
+    max-width: 100%;
+    margin: 0.3cm 0;
+  }
+
   .qr-instructions {
-    font-size: 11pt;
+    margin: 0.2cm 0 0;
+    font-size: 16pt;
   }
 
   .qr-link {
-    font-size: 8pt;
+    font-size: 10pt;
   }
 }
 
