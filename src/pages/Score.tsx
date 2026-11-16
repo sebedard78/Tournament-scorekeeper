@@ -830,7 +830,16 @@ function GamePanel({
             ))}
           </div>
 
-          <p className={target ? "score-target" : "score-target score-target-warn"}>
+          <p
+            className={
+              "score-target" +
+              (target ? "" : " score-target-warn") +
+              // Two panels, and short screens, hide this row to save height. While
+              // it carries the Cancel Edit button it is the only way back out of
+              // replacing a frame, so it is shown whatever the panel size.
+              (hint || target?.kind === "frame" ? " score-target-live" : "")
+            }
+          >
             {targetText}
             {target?.kind === "frame" ? (
               <button

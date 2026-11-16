@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Ringer — directions for tournament directors and players</title>
+<style>
+  @page { size: Letter; margin: 0.55in 0.62in; }
+
+  * { box-sizing: border-box; }
+
+  html { font-size: 10pt; }
+
+  body {
+    margin: 0;
+    padding: 0;
+    background: #ffffff;
+    color: #14181f;
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+    line-height: 1.36;
+  }
+
+  /* On screen the page sits on a sheet; on paper it is the page. */
+  .sheet { max-width: 7.1in; margin: 0 auto; padding: 26px 0 40px; }
+  @media print { .sheet { max-width: none; padding: 0; } }
+
+  .screen-only {
+    font-size: 9pt;
+    color: #5b6773;
+    background: #f1f5f9;
+    border: 1px solid #dbe2ea;
+    border-radius: 4px;
+    padding: 7px 10px;
+    margin-bottom: 18px;
+  }
+  @media print { .screen-only { display: none; } }
+
+  .masthead {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    border-bottom: 2.5px solid #1d4ed8;
+    padding-bottom: 10px;
+    margin-bottom: 12px;
+  }
+  .masthead img { width: 54px; height: 54px; object-fit: contain; flex: none; }
+  .masthead-text { min-width: 0; }
+
+  h1 { font-size: 18pt; line-height: 1.15; margin: 0 0 3px; letter-spacing: -0.2px; }
+  .tagline { margin: 0; font-size: 9pt; color: #475569; }
+
+  .address {
+    font-size: 10pt;
+    font-weight: 600;
+    margin: 9px 0 0;
+    padding: 6px 9px;
+    background: #eef2f7;
+    border-radius: 3px;
+  }
+
+  h2 {
+    font-size: 13.5pt;
+    color: #1d4ed8;
+    margin: 15px 0 6px;
+    padding-top: 6px;
+    border-top: 1px solid #dbe2ea;
+    break-after: avoid;
+  }
+  h2:first-of-type { border-top: none; padding-top: 0; }
+
+  h3 { font-size: 10.6pt; margin: 10px 0 3px; break-after: avoid; }
+
+  p { margin: 0 0 6px; }
+  ul, ol { margin: 0 0 8px 17px; padding: 0; }
+  li { margin: 0 0 4px; }
+
+  strong { font-weight: 650; }
+
+  /* A button label exactly as it appears in the app. */
+  .btn {
+    display: inline-block;
+    border: 1px solid #b9c3cf;
+    border-radius: 3px;
+    padding: 0 4px;
+    font-weight: 650;
+    font-size: 9.4pt;
+    background: #f6f8fa;
+    white-space: nowrap;
+  }
+
+  .note {
+    border-left: 3px solid #1d4ed8;
+    background: #f2f6fd;
+    padding: 6px 9px;
+    margin: 7px 0;
+    break-inside: avoid;
+  }
+  .note.warn { border-left-color: #b3261e; background: #fdf2f1; }
+  .note p:last-child { margin-bottom: 0; }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 9pt;
+    margin: 5px 0 8px;
+    break-inside: avoid;
+  }
+  th, td { border: 1px solid #d5dce5; padding: 3px 6px; text-align: left; vertical-align: top; }
+  th { background: #eef2f7; font-weight: 650; }
+
+  .calls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 6px;
+    list-style: none;
+    margin: 6px 0 8px;
+    padding: 0;
+  }
+  .calls li {
+    border: 1px solid #cbd5e1;
+    border-radius: 3px;
+    padding: 2px 7px;
+    font-size: 9pt;
+    font-weight: 650;
+    background: #f8fafc;
+    margin: 0;
+  }
+
+  .at-a-glance {
+    border: 1px solid #d5dce5;
+    border-radius: 4px;
+    padding: 8px 11px;
+    margin: 12px 0 4px;
+    background: #fbfcfe;
+    font-size: 9.6pt;
+    break-inside: avoid;
+  }
+  .at-a-glance p { margin: 0; }
+  .at-a-glance .label { font-weight: 650; color: #1d4ed8; }
+
+  .part-two { break-before: page; }
+
+  .lead { font-size: 10pt; color: #33404f; }
+
+  footer {
+    margin-top: 16px;
+    border-top: 1px solid #dbe2ea;
+    padding-top: 6px;
+    font-size: 8.6pt;
+    color: #5b6773;
+  }
+
+  /* The player's part is what gets torn off and handed out, so it is set a
+     shade tighter than the director's pages to keep it on a single sheet. */
+  @media print {
+    .part-two p,
+    .part-two li,
+    .part-two td { font-size: 9.1pt; line-height: 1.3; }
+    .part-two h3 { margin: 8px 0 3px; }
+    .part-two ul,
+    .part-two ol { margin-bottom: 5px; }
+    .part-two li { margin-bottom: 2px; }
+    .part-two table { margin: 4px 0 6px; }
+    .part-two th,
+    .part-two td { padding: 2px 5px; }
+  }
+</style>
+</head>
+<body>
+<div class="sheet">
+
+  <p class="screen-only">
+    Print this page with <strong>Ctrl/Cmd&nbsp;+&nbsp;P</strong> — Letter, margins default,
+    and turn on “Background graphics” so the headings and boxes print.
+  </p>
+
+  <header class="masthead">
+    <img src="data:image/png;base64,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" alt="National Horseshoe Pitchers Association" />
+    <div class="masthead-text">
+      <h1>Ringer — how to use it</h1>
+      <p class="tagline">The browser replacement for the eShoe scorekeeper · directions for tournament directors and players</p>
+    </div>
+  </header>
+
+  <p class="address">eshoe-scoring-app.freebuff.page</p>
+
+  <p class="lead" style="margin-top:9px">
+    Ringer talks to eShoe directly, so <strong>eShoe stays the record</strong>: every call is sent
+    there, and Ringer keeps no scores of its own. It runs in any browser — laptop, tablet or
+    phone — with nothing to install, and it needs an internet connection.
+  </p>
+
+  <div class="at-a-glance">
+    <p><span class="label">On the day:</span> set up the tournament → set the PIN → print the code →
+    scan it on each device → Load a game → tap player, tap call → Approve when the game ends →
+    board on the wall, leaderboard at the desk.</p>
+  </div>
+
+  <!-- ===================== PART 1 ===================== -->
+  <h2>Part 1 — For the tournament director</h2>
+
+  <h3>1. What you need before the first game</h3>
+  <ul>
+    <li>The eShoe <strong>tournament number</strong> for this event (for example <code>1326027</code>).</li>
+    <li>That event's <strong>API token</strong> from eShoe.</li>
+    <li>One device for you at the desk, and one device per court you are scoring.</li>
+    <li>Internet on each of them.</li>
+  </ul>
+
+  <h3>2. Set the tournament up</h3>
+  <p>Open the address above. You land on <strong>System Setup</strong>.</p>
+  <table>
+    <tr><th style="width:32%">Field</th><th>What to put in it</th></tr>
+    <tr><td><strong>Tournament #</strong></td><td>The eShoe event number — digits only.</td></tr>
+    <tr><td><strong>Token</strong></td><td>The event's API token.</td></tr>
+    <tr><td><strong>Setup PIN</strong></td><td>4–8 digits — see step 3.</td></tr>
+    <tr><td><strong>Scorekeeper</strong></td><td>Your name, kept with this device's setup.</td></tr>
+    <tr><td><strong>Sponsor logo</strong></td><td>Optional; drawn on the leaderboard. Any image, resized automatically.</td></tr>
+    <tr><td><strong>Mode</strong></td><td>How the wall scoreboard is turned — see step 4.</td></tr>
+    <tr><td><strong>Games Being Scored</strong></td><td>One, Two, Three or Four panels on Score Entry. Two is the normal.</td></tr>
+    <tr><td><strong>Score Panel Size</strong></td><td>20–80. 60 is the Windows split; 40 gives every row the same height.</td></tr>
+    <tr><td><strong>Panel Font Size</strong></td><td>30 fills the panel; lower scales it down.</td></tr>
+  </table>
+
+  <p>Then press <span class="btn">Check eShoe Connection</span>. A green line means it works and
+  tells you how many classes it found — for example “12 classes found on this event”.</p>
+
+  <p>The same screen tells you <strong>how eShoe scores this event</strong>: cancellation or
+  count-all. You do not choose it. It decides whether Score Entry offers ten calls or six.</p>
+
+  <p><span class="btn">OK</span> saves the setup and opens Score Entry. Settings live on each
+  device, in that browser — another device does not inherit them, which is what the code in
+  step 5 is for.</p>
+
+  <h3>3. Lock the setup before you hand devices out</h3>
+  <p>In <strong>Setup PIN</strong>, type 4–8 digits and press <span class="btn">Set PIN</span>.
+  From then on, any device that joined by scanning this event's code <strong>cannot open Setup
+  without that PIN</strong>. It can still score normally: the PIN guards only the tournament
+  number, token and display options.</p>
+  <ul>
+    <li><strong>Write the PIN down.</strong> It is not printed on the code, and it is stored only as a hash.</li>
+    <li>Lost it? On your own device — never locked — press <span class="btn">Change PIN</span>, or
+      <span class="btn">Remove PIN</span> and print a fresh code.</li>
+  </ul>
+
+  <h3>4. Screen options worth setting once</h3>
+  <ul>
+    <li><strong>Mode</strong> — 1 faces towards the laptop, 2 faces away (upside down, for a
+      screen read from the far side of the room), 3 is back-to-back stacked, 4 is back-to-back
+      side by side. Set it to how your board actually hangs.</li>
+    <li><strong>Games Being Scored</strong> — two side by side is what the Windows client did.
+      Three or four keep the same panel size and the screen scrolls to the rest.</li>
+    <li><strong>Score Panel Size / Panel Font Size</strong> — only worth touching if the board
+      reads badly from where it stands.</li>
+  </ul>
+
+  <h3>5. Put the tournament on the other devices</h3>
+  <p>On your device: Setup → <span class="btn">QR code</span>. That screen carries the event name
+  and director read from eShoe, a single Letter-sized page with the code, and the link in plain
+  text.</p>
+  <ol>
+    <li><span class="btn">Print</span> the sheet and take it with you, or</li>
+    <li><span class="btn">Copy link</span> and send it in a message, or</li>
+    <li>on a device that already has Ringer open, <span class="btn">Scan a code</span>.</li>
+  </ol>
+  <p>On a new device, point the <strong>phone's own camera</strong> at the printed code and open
+  the link. Ringer opens already set up for this tournament, and — if a PIN is set — with Setup
+  locked.</p>
+  <div class="note warn">
+    <p><strong>The code is the keys to the tournament.</strong> Anyone who scans it can score this
+    event. Hand it to scorekeepers — and to the players on a court with no scorekeeper, who keep
+    their own sheet — but only to people who should be scoring.</p>
+  </div>
+
+  <h3>6. Score a game</h3>
+  <ol>
+    <li>Open <strong>Score Entry</strong>. Each panel is one game.</li>
+    <li>Pick <strong>Class</strong>, then <strong>Court</strong>, then <strong>Game</strong>, and press
+      <span class="btn">Load</span>.</li>
+    <li>The header confirms what you loaded — <em>CLASS · Game 3 · Court 2</em> — plus
+      <em>Count All</em> if it is one, and <em>Approved</em> when it is signed off.</li>
+    <li><strong>Pitches first</strong> names who throws first this inning and why: “scorer pitches
+      first”, or “alternate first pitch” in a count-all or handicap game. If the coin flip went
+      the other way, press <span class="btn">Flip</span>.</li>
+    <li><strong>To record a call: tap the player, then tap the call.</strong> The player
+      highlights, then releases after each call, so the next call is never inherited by accident.</li>
+  </ol>
+
+  <ul class="calls">
+    <li>No Score</li><li>1 Point</li><li>2 Points</li><li>1 Ringer 3</li><li>1 Ringer 4</li>
+    <li>2 Ringers 6</li><li>2 Dead</li><li>2 Dead 1</li><li>2 Dead 3</li><li>4 Dead</li>
+  </ul>
+  <p>A <strong>count-all</strong> event shows only the first six, because a dead ringer does not
+  exist there.</p>
+
+  <h3>Two devices on the same game</h3>
+  <p>Both stay current. A panel re-reads its game every <strong>15 seconds</strong>, and
+  immediately when you come back to the screen after the phone has been asleep. You never need
+  to reload to see the other scorekeeper's call. It is also how two players share a court with no
+  scorekeeper.</p>
+
+  <h3>Fixing a wrong call</h3>
+  <ul>
+    <li><strong>Last call:</strong> <span class="btn">Undo Last Score</span>.</li>
+    <li><strong>An earlier call:</strong> tap the player, tap that row on the scoresheet, then tap
+      the correct call. <span class="btn">Cancel Edit</span> backs out.</li>
+    <li><strong>Count-all:</strong> a row on the sheet is two calls, so corrections go through
+      <span class="btn">Undo Last Score</span>.</li>
+  </ul>
+
+  <h3>Finishing a game</h3>
+  <ul>
+    <li><span class="btn">Reload Game</span> re-reads the game from eShoe if you think the screen
+      is behind.</li>
+    <li><span class="btn">Approve Game</span> asks first: the button becomes
+      <span class="btn">Confirm Approve Game</span> — press again. <strong>eShoe has no
+      un-approve</strong>, so check the sheet before you confirm. Scoring stops once a game is
+      approved.</li>
+    <li><span class="btn">Print Scoresheet</span> prints that panel's sheet on its own.</li>
+    <li><strong>Count-all shoes:</strong> after you approve, the panel may read “eShoe shoes: enter
+      36 for both players (it reads 72)”. eShoe adds two shoes per call instead of two per inning —
+      open the game in eShoe, type that number for both players, and the note goes away once they
+      match.</li>
+    <li>A red message after a call means eShoe's edge failed. Press the call again: the app checks
+      whether the call already landed before it retries, so nothing is recorded twice.</li>
+  </ul>
+
+  <h3>7. The wall scoreboard</h3>
+  <p>Press <span class="btn">Scoreboard</span> on a panel, or the <strong>Scoreboard</strong> tab.
+  It shows the games loaded on Score Entry: both names (team names in doubles), the scores big, and
+  the court / shoes / ringers line beneath them.</p>
+      <ul>
+      <li>The name of whoever pitches first in the inning now being pitched is marked across its
+        whole row, with a dot before it — the same answer as <strong>Pitches first</strong> on
+        Score Entry.</li>
+      <li>It refreshes itself every 10 seconds.</li>
+    <li>It only reads — leaving it running on a TV all day cannot change a score.</li>
+    <li><span class="btn">Pop Out</span> gives it its own window for a second screen.</li>
+    <li><em>Updated hh:mm:ss</em> is the last successful read; <em>Reconnecting</em> means eShoe is
+      not answering and it is still trying.</li>
+  </ul>
+
+  <h3>8. The leaderboard</h3>
+  <p><strong>Leaderboard</strong> tab: standings for each class — place, player or team, state, won,
+  lost, ringer % — with your sponsor logo under the heading. It refreshes every minute.
+  “No standings have been posted” means eShoe has nothing for the event yet: no approved games, or
+  the results are not posted there.</p>
+
+  <h3>9. Order of operations on the day</h3>
+  <ol>
+    <li>Set up the tournament, set the PIN, print the code.</li>
+    <li>Hand out devices; each one scans the code once.</li>
+    <li>Per court: class, court, game, <span class="btn">Load</span>.</li>
+    <li>Score; <span class="btn">Approve</span> each game when it is over.</li>
+    <li>Scoreboard on the wall, leaderboard on a screen near the desk.</li>
+    <li>Next game: choose it in the <strong>Game</strong> picker and press <span class="btn">Load</span>.</li>
+    <li>A device that was reloaded or restarted comes back to the games it had loaded.</li>
+  </ol>
+
+  <h3>10. If something looks wrong</h3>
+  <table>
+    <tr><th style="width:44%">What you see</th><th>What it means</th></tr>
+    <tr><td><em>Error Invalid API Token for Event</em></td><td>The token belongs to a different event, or was mistyped.</td></tr>
+    <tr><td><em>eShoe answered 500…</em></td><td>eShoe's edge failing at random. Press again; reads retry on their own.</td></tr>
+    <tr><td><em>This game came back without a GUID</em></td><td>Press <span class="btn">Reload Game</span>, or pick the game again and <span class="btn">Load</span>.</td></tr>
+    <tr><td>Setup asks for a PIN on a device you handed out</td><td>Working as intended. Enter the PIN, or set up from your own device and print a new code.</td></tr>
+    <tr><td>A picker is empty</td><td>Press <span class="btn">Retry</span>. The app falls back to the last list it read.</td></tr>
+    <tr><td>The Game picker has nothing in it</td><td>Wrong class or court — check the draw in eShoe.</td></tr>
+    <tr><td>The board shows names but no score</td><td>No calls yet, or the game has not been started in eShoe.</td></tr>
+  </table>
+
+  <!-- ===================== PART 2 ===================== -->
+  <div class="part-two">
+    <h2>Part 2 — For the player</h2>
+
+    <p class="lead">You do not need Ringer to play, but where there is no spare scorekeeper your
+    phone can keep the sheet: Ringer writes to eShoe, so the record is the same one the director
+    sees. It is also a scoreboard you can read from your own phone.</p>
+
+    <h3>Following your game</h3>
+    <p>Open <strong>eshoe-scoring-app.freebuff.page</strong> on your phone. If the director hands you
+    a link or a printed code, open that instead — it sets the tournament for you.</p>
+    <ul>
+      <li><strong>Scoreboard</strong> — the games being scored right now: both names, the score, the
+        court, and how many shoes and ringers each side has. It updates itself every 10 seconds;
+        there is nothing to refresh.</li>
+      <li><strong>Leaderboard</strong> — your class: place, won, lost and ringer percentage,
+        refreshed every minute.</li>
+    </ul>
+    <p>Ringers are counted from the calls on the sheet, not by the app.
+    <strong>If something looks wrong, say so before the game is approved</strong> — once a game is
+    approved in eShoe it cannot be un-approved.</p>
+
+    <h3>Scoring your own game</h3>
+    <p>Most courts cannot spare a scorekeeper, so the two players can keep the sheet between them.
+    The device writes to the real tournament in eShoe, so it has to carry the tournament before it
+    will do anything.</p>
+    <ol>
+      <li>Get the tournament onto your phone: scan the director's code, or open the link they send.
+        (The number and token work too, if the director gives you both.) A device that joined from
+        the code has Setup locked — that is correct, and scoring does not need the PIN.</li>
+      <li>Open <strong>Score Entry</strong>, choose the <strong>Class</strong>,
+        <strong>Court</strong> and <strong>Game</strong> you were put on, and press
+        <span class="btn">Load</span>.</li>
+      <li>Check the two names, and that <strong>Pitches first</strong> is you or your opponent. If
+        the flip went the other way, press <span class="btn">Flip</span>.</li>
+      <li>Tap your name, then tap the call you just pitched. The call buttons release after every
+        call, so each score is a deliberate tap. One device on the table records both sides the
+        same way.</li>
+      <li>A device each? You score your own calls and your opponent scores theirs: every panel
+        re-reads the game every 15 seconds, so the two sheets stay together without either of you
+        reloading.</li>
+      <li>Pressed the wrong call? <span class="btn">Undo Last Score</span> for the last one; for an
+        earlier one, tap your name, tap that row of the scoresheet, then the correct call.</li>
+      <li>When the game is over, agree the count with your opponent, then press
+        <span class="btn">Approve Game</span> and <span class="btn">Confirm Approve Game</span>.
+        eShoe cannot un-approve a game, so never approve a sheet the two of you have not agreed.</li>
+    </ol>
+
+    <h3>Practice a game on your own</h3>
+    <p>The <strong>Practice</strong> tab is a full scoresheet with no tournament behind it. Nothing is
+    sent to eShoe and nothing is official — it is for warming up, teaching somebody, or settling an
+    argument.</p>
+    <ol>
+      <li>Choose <strong>Singles</strong> or <strong>Doubles</strong>, type the names (and partners),
+        and a handicap if there is one.</li>
+      <li>Choose <strong>Cancellation</strong> or <strong>Count all</strong>.</li>
+      <li>Say where the game ends: <strong>Points</strong> (e.g. 40) and/or <strong>Shoes a side</strong>
+        (e.g. 50). Either one ends it, whichever comes first; leave a box blank to leave that limit off.</li>
+      <li><span class="btn">Start game</span>, then tap a side and tap a call. In count-all both
+        sides call each inning.</li>
+    </ol>
+    <p><span class="btn">Undo Last Score</span> takes back the last call, the game is still there
+    if you leave the page, and <span class="btn">New Game</span> clears it — press twice.</p>
+
+    <h3>Two things to avoid</h3>
+    <ul>
+      <li>Do not open <strong>Setup</strong> on a device that joined from the code and change the
+        tournament — that sends your calls somewhere else.</li>
+      <li>Do not score a game that is not yours, and do not approve one the two of you have not
+        agreed. Everything entered here goes straight into eShoe.</li>
+    </ul>
+
+    <h3>Worth knowing</h3>
+    <ul>
+      <li>A game approved in eShoe cannot be un-approved — agree the sheet before you press it.</li>
+      <li>The tournament lives in each device's browser, so clearing site data means scanning the
+        code again.</li>
+      <li>Without a connection the app still opens, but no score can be read or sent.</li>
+    </ul>
+  </div>
+
+  <footer>
+    Ringer · eShoe scorekeeper · eshoe-scoring-app.freebuff.page — this sheet can be reprinted at
+    any time from Setup → QR code, or from the app's own files.
+  </footer>
+
+</div>
+</body>
+</html>

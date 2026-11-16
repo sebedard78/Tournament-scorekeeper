@@ -47,6 +47,14 @@ export function Shell({ children }: { children: React.ReactNode }) {
             >
               Setup
             </NavLink>
+            <NavLink
+              to="/help"
+              className={({ isActive }) =>
+                isActive ? "nav-link nav-link-active" : "nav-link"
+              }
+            >
+              Help
+            </NavLink>
           </nav>
 
           <span className="app-status">

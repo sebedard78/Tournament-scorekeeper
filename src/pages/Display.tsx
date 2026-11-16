@@ -10,10 +10,18 @@ import { Link, useSearchParams } from "react-router-dom";
 import {
   attempt,
   courtGames,
+  eventScoring,
   leaderBoard,
   startGame,
   type GamePair,
+  type ScoringMethod,
 } from "../lib/eshoe";
+import {
+  inningsPlayed,
+  pitchOrder,
+  readStartPitch,
+  type PitchRule,
+} from "../lib/firstPitch";
 import {
   applyLiveRows,
   fetchLiveRows,
@@ -136,6 +144,25 @@ export default function Display() {
   const [tiles, setTiles] = useState<Tile[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [updatedAt, setUpdatedAt] = useState<Date | null>(null);
+
+  // Count-all turns first pitch into an alternating rotation, and the API does
+  // not carry the method — so the board reads it from eShoe's event page, the
+  // same way Score Entry does. Until it answers, cancellation is assumed.
+  const [scoring, setScoring] = useState<ScoringMethod>("unknown");
+  useEffect(() => {
+    if (!configured) return;
+    let cancelled = false;
+    eventScoring(settings.eventId.trim())
+      .then((method) => {
+        if (!cancelled) setScoring(method);
+      })
+      .catch(() => {
+        // The dot falls back to the cancellation rotation.
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [configured, settings.eventId]);
 
   // Games are held across polls so a refresh only reads scores.
   const games = useRef(new Map<string, GamePair>());
@@ -318,6 +345,7 @@ export default function Display() {
           teams={teams.current.names}
           position={(index % 4) + 1}
           factor={boardFit}
+          scoring={scoring}
         />
       ))}
       {tiles.length === 0 ? (
@@ -364,11 +392,13 @@ function BoardTile({
   teams,
   position,
   factor,
+  scoring,
 }: {
   tile: Tile;
   teams: string[];
   position: number;
   factor: number;
+  scoring: ScoringMethod;
 }) {
   if (!tile.game) {
     return (
@@ -385,6 +415,19 @@ function BoardTile({
   const game = tile.game;
   const sides = gameSides(game, tile.live ?? []);
 
+  // Who pitches first this inning, worked out from the frames the same way
+  // Score Entry works it out — NHPA rule 7 for the event's scoring method.
+  const countAll = scoring === "count-all";
+  const handicap = (game.p1Handicap ?? 0) > 0 || (game.p2Handicap ?? 0) > 0;
+  const pitchRule: PitchRule =
+    countAll || handicap ? "alternate" : "cancellation";
+  const order = pitchOrder(
+    inningsPlayed(game.frames, countAll),
+    readStartPitch(game.gameGUID),
+    pitchRule,
+  );
+  const firstSide = order[order.length - 1];
+
   /** A doubles side is known by its team; the API only knows players. */
   const sideLabel = (members: LiveRow[], fullName: string) => {
     if (!sides.doubles) return fullName;
@@ -398,9 +441,24 @@ function BoardTile({
       .join(" · ")}`;
 
   /** One side of a column: the name, and their own ringers when they are two. */
-  const nameCell = (members: LiveRow[], fullName: string) => (
-    <FitCell className="court-name" factor={factor}>
-      <span className="court-name-text">{sideLabel(members, fullName)}</span>
+  const nameCell = (members: LiveRow[], fullName: string, pitchesFirst: boolean) => (
+    <FitCell
+      className={pitchesFirst ? "court-name court-name-first" : "court-name"}
+      factor={factor}
+    >
+      <span className="court-name-text">
+        {/* Whoever opens the inning gets the whole name row marked — not just
+            this dot — because a board is read from across the room. */}
+        {pitchesFirst ? (
+          <span
+            className="court-first-dot"
+            role="img"
+            aria-label="Pitches first this inning"
+            title="Pitches first this inning"
+          />
+        ) : null}
+        {sideLabel(members, fullName)}
+      </span>
       {sides.doubles ? (
         <span className="court-members">{memberLine(members)}</span>
       ) : null}
@@ -420,9 +478,9 @@ function BoardTile({
     // The five lines of the Windows board: name, score, name, score, then the
     // court, the shoe count and both ringers.
     <article className={`court court-colour-${position}`}>
-      {nameCell(sides.p1, game.p1FullName)}
+      {nameCell(sides.p1, game.p1FullName, firstSide === 1)}
       {scoreCell(game.p1Forfeit, game.p1Points)}
-      {nameCell(sides.p2, game.p2FullName)}
+      {nameCell(sides.p2, game.p2FullName, firstSide === 2)}
       {scoreCell(game.p2Forfeit, game.p2Points)}
       <FitCell className="court-shoes" factor={factor}>
         <span>{shoes}</span>

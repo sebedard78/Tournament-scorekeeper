@@ -2713,3 +2713,271 @@ select:focus {
   overflow-y: auto;
   overscroll-behavior: contain;
 }
+
+/* ---- directions ---- */
+
+/* The one screen in Ringer that is a document rather than a board, so it is
+   the one that scrolls in the page rather than inside its own panel. */
+.help {
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0.5rem 0.7rem 2rem;
+}
+
+.help-inner {
+  max-width: 52rem;
+  margin: 0 auto;
+}
+
+.help-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1rem;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding-bottom: 0.6rem;
+  border-bottom: 2px solid var(--accent);
+}
+
+.help-title {
+  margin: 0;
+  font-size: 1.3rem;
+  letter-spacing: -0.01em;
+}
+
+.help-sub {
+  margin: 0.2rem 0 0;
+  max-width: 34rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
+.help-actions {
+  display: flex;
+  gap: 0.4rem;
+}
+
+/* Printed only: the app bar is dropped from paper, so the sheet carries the
+   association's badge itself. */
+.help-logo {
+  display: none;
+}
+
+.help h2 {
+  margin: 1rem 0 0.35rem;
+  padding-top: 0.55rem;
+  border-top: 1px solid var(--line-soft);
+  color: var(--accent);
+  font-size: 1rem;
+}
+
+.help h3 {
+  margin: 0.75rem 0 0.25rem;
+  font-size: 0.86rem;
+}
+
+.help h4 {
+  margin: 0.6rem 0 0.2rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.help p,
+.help li {
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.help p {
+  margin: 0 0 0.45rem;
+}
+
+.help ul,
+.help ol {
+  margin: 0 0 0.55rem 1.1rem;
+  padding: 0;
+}
+
+.help li {
+  margin-bottom: 0.22rem;
+}
+
+.help a {
+  color: var(--accent);
+}
+
+/* A button label exactly as it reads on the screen it describes. */
+.help-key {
+  display: inline-block;
+  padding: 0 0.3rem;
+  border: 1px solid var(--line);
+  border-radius: 0.35rem;
+  background: #f8fafc;
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.help-note {
+  margin: 0.5rem 0;
+  padding: 0.45rem 0.65rem;
+  border-left: 3px solid var(--accent);
+  border-radius: 0 0.35rem 0.35rem 0;
+  background: var(--accent-soft);
+}
+
+.help-note-warn {
+  border-left-color: var(--bad);
+  background: #fdeceb;
+}
+
+.help-note p:last-child {
+  margin-bottom: 0;
+}
+
+.help-table {
+  width: 100%;
+  margin: 0.35rem 0 0.7rem;
+  border-collapse: collapse;
+  font-size: 0.79rem;
+}
+
+.help-table th,
+.help-table td {
+  padding: 0.25rem 0.4rem;
+  border: 1px solid var(--line-soft);
+  text-align: left;
+  vertical-align: top;
+}
+
+.help-table th {
+  background: #eef2f7;
+  font-weight: 600;
+}
+
+.help-calls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin: 0.35rem 0 0.6rem;
+  padding: 0;
+  list-style: none;
+}
+
+.help-calls li {
+  margin: 0;
+  padding: 0.1rem 0.35rem;
+  border: 1px solid var(--line);
+  border-radius: 0.35rem;
+  background: #f8fafc;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+/* Printed: the page is the page. The app bar is already dropped by the print
+   rules above, and the player's part starts on a sheet of its own. */
+@media print {
+  .help {
+    height: auto;
+    overflow: visible;
+    padding: 0;
+  }
+
+  .help-inner {
+    max-width: none;
+  }
+
+  .help-actions {
+    display: none !important;
+  }
+
+  .help-logo {
+    display: block;
+    width: 0.85in;
+    height: auto;
+    margin-bottom: 0.12in;
+  }
+
+  .help h2 {
+    border-top-color: #cbd5e1;
+  }
+
+  .help-table th {
+    background: #fff;
+  }
+
+  .help-note,
+  .help-note-warn {
+    background: #fff;
+    border-left-color: #1d4ed8;
+  }
+
+  .help-two {
+    break-before: page;
+  }
+
+  /* The player's part is the page that gets handed out, so it is set a shade
+     tighter than the director's to keep it on a single sheet. */
+  .help-two p,
+  .help-two li,
+  .help-two td {
+    font-size: 0.75rem;
+    line-height: 1.3;
+  }
+
+  .help-two h3 {
+    margin: 0.5rem 0 0.2rem;
+  }
+
+  .help-two ul,
+  .help-two ol {
+    margin-bottom: 0.35rem;
+  }
+
+  .help-two table {
+    margin: 0.25rem 0 0.45rem;
+  }
+
+  .help-two th,
+  .help-two td {
+    padding: 0.15rem 0.35rem;
+  }
+}
+
+/* The hint row is quiet chrome: two panels and short screens drop it so the
+   scoresheet keeps its height. While it holds the Cancel Edit button it is not
+   chrome — it is the only way back out of replacing a frame — so it stays. */
+.score-screen-pair .score-target-live {
+  display: flex;
+}
+
+@media (max-height: 640px) {
+  .score-target-live {
+    display: flex;
+  }
+}
+
+/* ---- who pitches first, on the board ---- */
+
+/* The whole name row of whoever opens the inning is marked: a band across the
+   box and a rule under it, both in em so they scale with the fitted name rather
+   than staying desk-sized on a screen read from across the room. The band is a
+   neutral white tint, because a tile's names are red, white, blue or grey. */
+.court-name-first {
+  background: rgb(255 255 255 / 16%);
+  box-shadow: inset 0 -0.12em 0 var(--accent);
+}
+
+/* A dot before the name as well, so the band reads as "this one is up" rather
+   than as decoration. */
+.court-first-dot {
+  display: inline-block;
+  width: 0.3em;
+  height: 0.3em;
+  margin-right: 0.12em;
+  border-radius: 50%;
+  background: var(--accent);
+  vertical-align: middle;
+}

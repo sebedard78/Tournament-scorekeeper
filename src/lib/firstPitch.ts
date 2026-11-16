@@ -65,6 +65,39 @@ export function pitchOrder(
 }
 
 /**
+ * The innings a game has already played, as the scoresheet lines them up: one
+ * frame each under cancellation, two halves of an inning under count-all.
+ *
+ * The board needs this to say who pitches next, and it can read it from the
+ * game alone — no scoresheet required.
+ */
+export function inningsPlayed(
+  frames:
+    | { frameId: number; p1Points: number; p2Points: number }[]
+    | null
+    | undefined,
+  countAll: boolean,
+): InningPoints[] {
+  const ordered = [...(frames ?? [])].sort((a, b) => a.frameId - b.frameId);
+  if (!countAll) {
+    return ordered.map((frame) => ({
+      p1Points: frame.p1Points,
+      p2Points: frame.p2Points,
+    }));
+  }
+
+  const innings: InningPoints[] = [];
+  for (let index = 0; index < ordered.length; index += 2) {
+    const halves = ordered.slice(index, index + 2);
+    innings.push({
+      p1Points: halves.reduce((total, frame) => total + frame.p1Points, 0),
+      p2Points: halves.reduce((total, frame) => total + frame.p2Points, 0),
+    });
+  }
+  return innings;
+}
+
+/**
  * Who pitched first in inning 1, per game.
  *
  * It is the flip of a shoe that decides this, so it cannot be worked out from
