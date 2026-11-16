@@ -25,6 +25,10 @@ export type RingerSettings = {
   lockHash: string;
   /** Set on a device that joined from a code carrying a PIN: Setup needs it. */
   locked: boolean;
+  /** A game ends when a player reaches this many points — blank to ignore it. */
+  endPoints: string;
+  /** …or when this many shoes a side have been pitched — blank to ignore it. */
+  endShoes: string;
 };
 
 const KEY = "ringer.setup.v1";
@@ -40,6 +44,8 @@ export const DEFAULT_SETTINGS: RingerSettings = {
   sponsorLogo: "",
   lockHash: "",
   locked: false,
+  endPoints: "",
+  endShoes: "",
 };
 
 /** The choice offered on setup: one game at a time, up to four at once. */
@@ -81,6 +87,25 @@ export function saveSettings(settings: RingerSettings): void {
 
 export function clearSettings(): void {
   localStorage.removeItem(KEY);
+}
+
+/** When a game is over, in the terms the scorekeeper set in Setup. */
+export type EndRule = { points: number | null; shoes: number | null };
+
+/**
+ * The game's end rule, read from Setup.
+ *
+ * eShoe publishes its own limit on the class, but only as a code
+ * (`gameEndFormat` 2 is points, 1 is shoes), and a director often runs a
+ * shorter game than the class says — 35 points or 50 shoes, whichever comes
+ * first — so this is its own setting rather than a copy of eShoe's.
+ */
+export function endRule(settings: RingerSettings): EndRule {
+  const read = (value: string) => {
+    const number = Math.trunc(Number(value));
+    return Number.isFinite(number) && number > 0 ? number : null;
+  };
+  return { points: read(settings.endPoints), shoes: read(settings.endShoes) };
 }
 
 /** A tournament number is required before any screen can talk to eShoe. */

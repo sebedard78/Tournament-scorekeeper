@@ -26,7 +26,7 @@ import {
   type PitchRule,
   type Side,
 } from "../lib/firstPitch";
-import { isConfigured, loadSettings, panelCount } from "../lib/settings";
+import { endRule, isConfigured, loadSettings, panelCount } from "../lib/settings";
 
 const message = (failure: unknown) =>
   failure instanceof Error ? failure.message : String(failure);
@@ -541,6 +541,22 @@ function GamePanel({
   const eshoeShoesMatch =
     pair !== null && pair.p1Shoes === eshoeShoes && pair.p2Shoes === eshoeShoes;
 
+  // A game ends at the points set in Setup, or at the shoes, whichever comes
+  // first. Both numbers are read from the sheet rather than from eShoe's
+  // counters: a count-all game has eShoe reading double the shoes pitched.
+  const ends = useMemo(() => endRule(loadSettings()), []);
+  const shoesPitched = eshoeShoes;
+  const leadingPoints = Math.max(pair?.p1Points ?? 0, pair?.p2Points ?? 0);
+  const endLabel = [
+    ends.points === null ? null : `${ends.points} points`,
+    ends.shoes === null ? null : `${ends.shoes} shoes`,
+  ]
+    .filter(Boolean)
+    .join(" or ");
+  const gameOver =
+    (ends.points !== null && leadingPoints >= ends.points) ||
+    (ends.shoes !== null && shoesPitched >= ends.shoes);
+
   // Count-all and handicap games run alternate first pitch whichever contestant
   // scored; an ordinary game runs cancellation. Handicap is read from the
   // players themselves, since eShoe sends no flag for the game.
@@ -784,6 +800,14 @@ function GamePanel({
                 : "scorer pitches first"}
             </span>
           </div>
+
+          {endLabel ? (
+            <p className={gameOver ? "game-end game-end-reached" : "game-end"}>
+              {gameOver
+                ? `Game over — ends at ${endLabel} (${leadingPoints} points, ${shoesPitched} shoes)`
+                : `Ends at ${endLabel} · ${leadingPoints} points, ${shoesPitched} shoes`}
+            </p>
+          ) : null}
 
           <div className="game-players">
             <PlayerButton

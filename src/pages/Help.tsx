@@ -127,6 +127,15 @@ export default function Help() {
                 </td>
                 <td>30 fills the panel; lower scales it down.</td>
               </tr>
+              <tr>
+                <td>
+                  <strong>Game Ends At</strong>
+                </td>
+                <td>
+                  Points, shoes, or both — whichever comes first. Blank boxes are
+                  ignored, and Score Entry says when the game has reached it.
+                </td>
+              </tr>
             </tbody>
           </table>
           <p>

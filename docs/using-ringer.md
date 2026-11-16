@@ -34,6 +34,7 @@ Open the address. You land on **System Setup**.
 | **Games Being Scored** | One, Two, Three or Four panels on Score Entry. Two is the normal. |
 | **Score Panel Size** | 20–80. 60 is the Windows split; 40 gives every row the same height. |
 | **Panel Font Size** | 30 fills the panel; lower scales it down. |
+| **Game Ends At** | Points, shoes, or both — whichever comes first. Blank boxes are ignored, and Score Entry says when the game has reached it. |
 
 Then press **Check eShoe Connection**. A green line means it works and tells you how many classes it found, for example *“… — 12 classes found on this event.”*
 
@@ -57,6 +58,7 @@ From then on, any device that joined by scanning this event's code **cannot open
 
 - **Mode** — 1 faces towards the laptop, 2 faces away (upside down, for a screen read from the far side of the room), 3 is back-to-back stacked, 4 is back-to-back side by side. Set this to how your board actually hangs.
 - **Games Being Scored** — two games side by side is what the Windows client did. Three or four keep the same panel size and the screen scrolls to the rest.
+- **Game Ends At** — the points and shoes that finish a game, whichever comes first: 35 points and 50 shoes, say. This is Ringer's own rule, not eShoe's, so it can be shorter than the class says, and it is the one number the scorekeeper sees — the panel says **Game over** once either is reached. Leave a box blank to ignore that half.
 
 ## 5. Put the tournament on the other devices
 

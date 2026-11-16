@@ -254,6 +254,37 @@ export default function Setup() {
         ) : null}
 
         <div className="field-row">
+          <label htmlFor="endPoints">Game Ends At</label>
+          <div className="field-control">
+            <input
+              id="endPoints"
+              inputMode="numeric"
+              className="input-short"
+              value={settings.endPoints}
+              onChange={(event) => update({ endPoints: digits(event.target.value) })}
+              placeholder="points"
+              aria-label="Points that end a game"
+            />
+            <span className="hint hint-inline">points or</span>
+            <input
+              id="endShoes"
+              inputMode="numeric"
+              className="input-short"
+              value={settings.endShoes}
+              onChange={(event) => update({ endShoes: digits(event.target.value) })}
+              placeholder="shoes"
+              aria-label="Shoes that end a game"
+            />
+            <span className="hint hint-inline">shoes — whichever comes first</span>
+            <span className="hint">
+              Score Entry says so when the game reaches either one. Leave a box
+              blank to ignore it. This is Ringer's own rule, so a game can be set
+              to 35 points or 50 shoes even when the eShoe class says otherwise.
+            </span>
+          </div>
+        </div>
+
+        <div className="field-row">
           <label htmlFor="setupPin">Setup PIN</label>
           <div className="field-control">
             <input

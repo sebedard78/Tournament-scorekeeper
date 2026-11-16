@@ -300,6 +300,11 @@ select:focus {
   color: var(--muted);
 }
 
+/* The words between two boxes on one row of Setup — "points or". */
+.hint-inline {
+  white-space: nowrap;
+}
+
 .dialog-note {
   margin: 0.8rem 0 0.2rem;
   padding-top: 0.5rem;
@@ -1767,6 +1772,7 @@ select:focus {
   .score-target,
   .panel-actions,
   .eshoe-shoes,
+  .game-end,
   .panel-reply,
   .score-problem,
   .notice,
@@ -2135,6 +2141,28 @@ select:focus {
 
 .display-pop + .display-link {
   margin-left: 0.6rem;
+}
+
+/* The end rule the director set in Setup. Quiet while the game runs, and amber
+   the moment it is reached — it costs the panel one small line, so it is only
+   drawn when a rule is actually set. */
+.game-end {
+  flex: 0 0 auto;
+  overflow: hidden;
+  margin: 0;
+  padding: 0.1rem 0.15rem;
+  font-size: 0.66rem;
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.game-end-reached {
+  border-radius: 0.25rem;
+  background: #fef3c7;
+  color: #92400e;
 }
 
 /* eShoe adds two shoes for every call rather than every inning, so a count-all
