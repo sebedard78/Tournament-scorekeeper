@@ -108,6 +108,11 @@ export default function Share() {
           for this tournament.
         </p>
         <p className="qr-link">{link}</p>
+        <p className="qr-lock">
+          {settings.lockHash
+            ? "A device that scans this code is locked out of Setup until the setup PIN is entered."
+            : "Without a setup PIN, a device that scans this code can change the tournament. Set one in System Setup to lock it."}
+        </p>
       </section>
 
       <div className="qr-actions">

@@ -21,6 +21,10 @@ export type RingerSettings = {
   panels: string;
   /** A sponsor's logo as a data URL, drawn on the leaderboard. */
   sponsorLogo: string;
+  /** Hash of the setup PIN that guards this tournament. */
+  lockHash: string;
+  /** Set on a device that joined from a code carrying a PIN: Setup needs it. */
+  locked: boolean;
 };
 
 const KEY = "ringer.setup.v1";
@@ -34,6 +38,8 @@ export const DEFAULT_SETTINGS: RingerSettings = {
   fontSize: "30",
   panels: "2",
   sponsorLogo: "",
+  lockHash: "",
+  locked: false,
 };
 
 /** The choice offered on setup: one game at a time, up to four at once. */

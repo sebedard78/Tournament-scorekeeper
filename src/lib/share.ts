@@ -10,7 +10,7 @@ import { loadSettings, saveSettings, type RingerSettings } from "./settings";
  * browser's history.
  */
 
-export type Shared = { eventId: string; token: string };
+export type Shared = { eventId: string; token: string; lockHash: string };
 
 /** The link a code carries: this app, with the tournament and token on it. */
 export function shareLink(
@@ -21,6 +21,9 @@ export function shareLink(
   url.searchParams.set("event", settings.eventId.trim());
   const token = settings.token.trim();
   if (token) url.searchParams.set("token", token);
+  // The PIN's hash, not the PIN: a device that joins from this code locks its
+  // Setup screen, and only whoever knows the PIN can open it again.
+  if (settings.lockHash) url.searchParams.set("lock", settings.lockHash);
   return url.toString();
 }
 
@@ -36,14 +39,18 @@ export function readShared(text: string): Shared | null {
     const url = new URL(value, window.location.origin);
     const eventId = (url.searchParams.get("event") ?? "").trim();
     if (/^\d+$/.test(eventId)) {
-      return { eventId, token: (url.searchParams.get("token") ?? "").trim() };
+      return {
+        eventId,
+        token: (url.searchParams.get("token") ?? "").trim(),
+        lockHash: (url.searchParams.get("lock") ?? "").trim(),
+      };
     }
   } catch {
     // Not a URL — the bare form is tried below.
   }
 
   const bare = /^(\d{4,})\s*[:|/]\s*(\S+)$/.exec(value);
-  if (bare) return { eventId: bare[1], token: bare[2] };
+  if (bare) return { eventId: bare[1], token: bare[2], lockHash: "" };
   return null;
 }
 
@@ -54,6 +61,10 @@ export function applyShared(shared: Shared): void {
     ...settings,
     eventId: shared.eventId,
     token: shared.token || settings.token,
+    lockHash: shared.lockHash || settings.lockHash,
+    // A code that carries a PIN locks this device's Setup; one without leaves
+    // the device as it was.
+    locked: shared.lockHash ? true : settings.locked,
   });
 }
 
@@ -74,6 +85,7 @@ export function applyLinkFromAddress(): boolean {
   const url = new URL(window.location.href);
   url.searchParams.delete("event");
   url.searchParams.delete("token");
+  url.searchParams.delete("lock");
   window.history.replaceState({}, "", `${url.pathname}${url.search}${url.hash}`);
   return true;
 }

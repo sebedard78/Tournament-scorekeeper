@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import {
   eventClasses,
   eventScoring,
   testConnection,
   type ScoringMethod,
 } from "../lib/eshoe";
+import { PIN_PATTERN, hashPin, pinMatches } from "../lib/lock";
 import { readLogo } from "../lib/sponsor";
 import {
   DEFAULT_SETTINGS,
@@ -18,6 +19,8 @@ import {
 } from "../lib/settings";
 
 type Result = { ok: boolean; message: string } | null;
+
+const digits = (value: string) => value.replace(/[^0-9]/g, "");
 
 /**
  * The Windows client's System Setup dialog: the tournament number and its API
@@ -33,6 +36,11 @@ export default function Setup() {
   const [checking, setChecking] = useState(false);
   const [saved, setSaved] = useState(false);
   const [logoProblem, setLogoProblem] = useState<string | null>(null);
+  const [pinDraft, setPinDraft] = useState("");
+  const [unlocking, setUnlocking] = useState(false);
+  const [unlockProblem, setUnlockProblem] = useState<string | null>(null);
+  // Unlocking lasts for this visit: a reload asks again.
+  const [unlocked, setUnlocked] = useState(false);
 
   const update = (patch: Partial<RingerSettings>) => {
     setSettings((current) => ({ ...current, ...patch }));
@@ -92,6 +100,33 @@ export default function Setup() {
     }
   };
 
+  const setPin = async () => {
+    const pin = digits(pinDraft);
+    if (!PIN_PATTERN.test(pin)) return;
+    update({ lockHash: await hashPin(pin), locked: false });
+    setPinDraft("");
+  };
+
+  const clearPin = () => {
+    update({ lockHash: "", locked: false });
+    setPinDraft("");
+  };
+
+  const unlock = async () => {
+    setUnlocking(true);
+    setUnlockProblem(null);
+    try {
+      if (await pinMatches(pinDraft, settings.lockHash)) {
+        setUnlocked(true);
+        setPinDraft("");
+      } else {
+        setUnlockProblem("That PIN does not match.");
+      }
+    } finally {
+      setUnlocking(false);
+    }
+  };
+
   const save = () => {
     saveSettings({ ...settings, eventId: settings.eventId.trim(), token: settings.token.trim() });
     setSaved(true);
@@ -101,6 +136,58 @@ export default function Setup() {
     save();
     navigate("/score");
   };
+
+  // A device that joined by scanning a code keeps the tournament it was given.
+  if (settings.locked && settings.lockHash && !unlocked) {
+    return (
+      <div className="dialog setup-locked">
+        <div className="dialog-title">System Setup</div>
+
+        <div className="dialog-body">
+          <h1 className="locked-title">Setup is locked on this device</h1>
+          <p className="locked-note">
+            This device was set up by scanning a tournament code, so the
+            tournament number, token and display options stay as they were.
+            Enter the setup PIN to change them.
+          </p>
+
+          <label className="locked-field" htmlFor="unlockPin">
+            <span>Setup PIN</span>
+            <input
+              id="unlockPin"
+              inputMode="numeric"
+              autoComplete="off"
+              maxLength={8}
+              value={pinDraft}
+              onChange={(event) => {
+                setPinDraft(digits(event.target.value));
+                setUnlockProblem(null);
+              }}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") void unlock();
+              }}
+            />
+          </label>
+
+          {unlockProblem ? <p className="reply reply-bad">{unlockProblem}</p> : null}
+        </div>
+
+        <div className="dialog-buttons">
+          <button
+            type="button"
+            className="button button-primary"
+            onClick={() => void unlock()}
+            disabled={unlocking || !PIN_PATTERN.test(pinDraft)}
+          >
+            {unlocking ? "Checking…" : "Unlock"}
+          </button>
+          <Link className="button" to="/score">
+            Score Entry
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="dialog">
@@ -165,6 +252,40 @@ export default function Setup() {
                 : "a method this page could not read, so all ten calls are shown."}
           </p>
         ) : null}
+
+        <div className="field-row">
+          <label htmlFor="setupPin">Setup PIN</label>
+          <div className="field-control">
+            <input
+              id="setupPin"
+              inputMode="numeric"
+              autoComplete="off"
+              maxLength={8}
+              className="input-short"
+              value={pinDraft}
+              onChange={(event) => setPinDraft(digits(event.target.value))}
+              placeholder={settings.lockHash ? "set" : "none"}
+            />
+            <button
+              type="button"
+              className="button"
+              onClick={() => void setPin()}
+              disabled={!PIN_PATTERN.test(pinDraft)}
+            >
+              {settings.lockHash ? "Change PIN" : "Set PIN"}
+            </button>
+            {settings.lockHash ? (
+              <button type="button" className="button" onClick={clearPin}>
+                Remove PIN
+              </button>
+            ) : null}
+            <span className="hint">
+              {settings.lockHash
+                ? "Devices that scan this event's code are locked out of Setup until this PIN is entered. It is not printed."
+                : "4 to 8 digits. With a PIN set, devices that scan this event's code cannot open Setup without it."}
+            </span>
+          </div>
+        </div>
 
         <div className="field-row">
           <label htmlFor="scorekeeper">Scorekeeper</label>
