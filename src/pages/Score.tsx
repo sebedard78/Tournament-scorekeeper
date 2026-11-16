@@ -31,6 +31,16 @@ import { isConfigured, loadSettings, panelCount } from "../lib/settings";
 const message = (failure: unknown) =>
   failure instanceof Error ? failure.message : String(failure);
 
+/**
+ * How often a loaded game is re-read.
+ *
+ * Two scorekeepers can work the same game from different devices, and eShoe
+ * never pushes: without this each panel sat one call behind until its own next
+ * score was sent. Short enough that the other device's call is on screen while
+ * the inning is still being scored.
+ */
+const REFRESH_MS = 15_000;
+
 /** eShoe's ringer percentage: ringers pitched over shoes pitched. */
 const ringPercent = (ringers: number, shoes: number) =>
   shoes > 0 ? `${((ringers / shoes) * 100).toFixed(1)}%` : "—";
@@ -247,6 +257,10 @@ function GamePanel({
   const [confirmApprove, setConfirmApprove] = useState(false);
   const [hint, setHint] = useState<string | null>(null);
 
+  // Counts this panel's own writes, so a read that started before one of them
+  // cannot put the older game back on screen when it lands.
+  const wrote = useRef(0);
+
   // Count-all lets both players score in every inning and has no dead ringers,
   // so only the six calls that describe a real score apply. Cancellation keeps
   // all ten, the four "dead" calls included.
@@ -374,6 +388,7 @@ function GamePanel({
 
   const submit = async (call: (game: GamePair) => Promise<GamePair>) => {
     if (!pair) return false;
+    wrote.current += 1;
     setBusy(true);
     setError(null);
     try {
@@ -386,6 +401,61 @@ function GamePanel({
       setBusy(false);
     }
   };
+
+  // A game loaded on this panel is re-read on a timer, because another device
+  // may be scoring the same game and eShoe has no way to say so. The read is
+  // silent: a failure leaves the scoresheet as it stands and the next one
+  // catches up, and it never runs while a call of our own is in flight.
+  const pollGameId = pair?.gameId ?? null;
+  const pollGUID = pair?.gameGUID ?? "";
+
+  useEffect(() => {
+    if (pollGameId === null || !pollGUID || busy || loading) return;
+
+    let stopped = false;
+    let running = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const controller = new AbortController();
+
+    const tick = async () => {
+      if (running || stopped) return;
+      running = true;
+      const seq = wrote.current;
+      try {
+        const game = await startGame(pollGameId, pollGUID, controller.signal);
+        if (stopped || wrote.current !== seq) return;
+        // Frames can arrive empty from a hiccup; an empty answer is not a
+        // reason to blank a scoresheet that has calls on it.
+        setPair((current) =>
+          current && !game.frames && current.frames?.length
+            ? { ...game, frames: current.frames }
+            : game,
+        );
+      } catch {
+        // Not worth a message — the next read is a few seconds away.
+      } finally {
+        running = false;
+        if (!stopped) timer = setTimeout(tick, REFRESH_MS);
+      }
+    };
+
+    // A phone that was asleep while the other device scored comes back current.
+    const onVisible = () => {
+      if (stopped || document.visibilityState !== "visible") return;
+      if (timer) clearTimeout(timer);
+      void tick();
+    };
+
+    document.addEventListener("visibilitychange", onVisible);
+    timer = setTimeout(tick, REFRESH_MS);
+
+    return () => {
+      stopped = true;
+      controller.abort();
+      if (timer) clearTimeout(timer);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [pollGameId, pollGUID, busy, loading]);
 
   const press = async (calledScore: number) => {
     if (!pair || !target || busy || pair.approved) return;
@@ -407,6 +477,7 @@ function GamePanel({
       return;
     }
     setConfirmApprove(false);
+    wrote.current += 1;
     setBusy(true);
     setError(null);
     try {
