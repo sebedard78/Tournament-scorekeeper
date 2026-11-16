@@ -2961,12 +2961,12 @@ select:focus {
 
 /* ---- who pitches first, on the board ---- */
 
-/* The whole name box of whoever opens the inning is ringed, with the faintest
-   tint inside it, so the marked name reads as one block from across the room.
-   Amber, because a tile's names are already red, white, blue or grey; and the
-   ring is drawn inside the box, so it cannot move a name or a score. The width
-   is in em — the fitted name's own size — with a floor for small boards. */
+/* The name box of whoever opens the inning is filled solid, the way a
+   scorekeeper blocks a row off on paper. Amber, because a tile's names are
+   already red, white, blue or grey; the name turns black to stay legible on it,
+   and the score below keeps the player's own colour. */
 .court-name-first {
-  background: rgb(251 191 36 / 10%);
-  box-shadow: inset 0 0 0 max(2px, 0.055em) #fbbf24;
+  background: #fbbf24;
+  border-color: #b98607;
+  color: #000;
 }

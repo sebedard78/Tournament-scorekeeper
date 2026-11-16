@@ -318,7 +318,7 @@ export default function Help() {
           <ul>
             <li>
               The name of whoever pitches first in the inning now being pitched is
-              boxed in amber — the same answer as <strong>Pitches first</strong> on
+              filled in amber — the same answer as <strong>Pitches first</strong> on
               Score Entry.
             </li>
             <li>It refreshes itself every 10 seconds.</li>
