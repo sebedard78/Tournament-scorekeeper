@@ -318,8 +318,8 @@ export default function Help() {
           <ul>
             <li>
               The name of whoever pitches first in the inning now being pitched is
-              marked across its whole row, with a dot before it — the same answer as{" "}
-              <strong>Pitches first</strong> on Score Entry.
+              boxed in amber — the same answer as <strong>Pitches first</strong> on
+              Score Entry.
             </li>
             <li>It refreshes itself every 10 seconds.</li>
             <li>It only reads — leaving it on a TV all day cannot change a score.</li>

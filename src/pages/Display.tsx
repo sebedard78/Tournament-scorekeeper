@@ -446,19 +446,7 @@ function BoardTile({
       className={pitchesFirst ? "court-name court-name-first" : "court-name"}
       factor={factor}
     >
-      <span className="court-name-text">
-        {/* Whoever opens the inning gets the whole name row marked — not just
-            this dot — because a board is read from across the room. */}
-        {pitchesFirst ? (
-          <span
-            className="court-first-dot"
-            role="img"
-            aria-label="Pitches first this inning"
-            title="Pitches first this inning"
-          />
-        ) : null}
-        {sideLabel(members, fullName)}
-      </span>
+      <span className="court-name-text">{sideLabel(members, fullName)}</span>
       {sides.doubles ? (
         <span className="court-members">{memberLine(members)}</span>
       ) : null}

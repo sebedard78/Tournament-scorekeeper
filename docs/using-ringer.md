@@ -103,7 +103,7 @@ Both stay current. A panel re-reads its game every 15 seconds, and immediately w
 
 Press **Scoreboard** on a panel, or the **Scoreboard** tab. It shows the games loaded on Score Entry: both names (team names in doubles), the scores big, and the court / shoes / ringers line under them.
 
-- The name of whoever pitches first in the inning now being pitched is marked across its whole row, with a dot before it — the same answer as **Pitches first** on Score Entry.
+- The name of whoever pitches first in the inning now being pitched is boxed in amber — the same answer as **Pitches first** on Score Entry.
 - It refreshes itself every 10 seconds.
 - It only reads — leaving it running on a TV all day cannot change a score.
 - **Pop Out** gives it its own window for a second screen.
