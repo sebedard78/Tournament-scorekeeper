@@ -392,7 +392,7 @@ export default function Practice() {
   if (!game) {
     return (
       <div className="score-screen score-screen-single">
-        <section className="game-panel">
+        <section className="game-panel practice-setup">
           <header className="game-head">
             <h1 className="practice-title">Practice game</h1>
             <span className="game-summary">
@@ -573,6 +573,14 @@ export default function Practice() {
     );
   }
 
+  // What ends this game, in the scorekeeper's terms: either limit is enough,
+  // so the header names both and the result says which one arrived.
+  const limits = [
+    game.endAtPoints !== null ? `first to ${game.endAtPoints}` : null,
+    game.endAtShoes !== null ? `${game.endAtShoes} shoes a side` : null,
+  ].filter((part): part is string => part !== null);
+  const limitsText = limits.length > 0 ? ` · ends at ${limits.join(" or ")}` : " · no limit";
+
   const winner =
     last && last.p1Score !== last.p2Score ? (last.p1Score > last.p2Score ? 1 : 2) : 0;
   const shoes = last?.shoes ?? 0;
@@ -589,6 +597,7 @@ export default function Practice() {
             {` · ${countAll ? "Count all" : "Cancellation"}`}
             {handicap ? " · Handicap" : ""}
             {over ? " · Game over" : ` · Inning ${inning}`}
+            {limitsText}
           </span>
         </header>
 

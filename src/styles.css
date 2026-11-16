@@ -2706,3 +2706,10 @@ select:focus {
     padding: 0.06rem 0.3rem;
   }
 }
+
+/* The practice form is taller than a phone held sideways: it scrolls inside its
+   own panel, so the limits and the start button are never out of reach. */
+.practice-setup {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
