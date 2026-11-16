@@ -34,7 +34,10 @@ import { FitCell } from "../components/FitCell";
 import { loadedGames } from "../lib/slots";
 import { isConfigured, loadSettings } from "../lib/settings";
 
-const POLL_MS = 10_000;
+const POLL_MS = 5_000;
+
+/** How old a tile's game may be before the board reads it again. */
+const GAME_TTL_MS = 4_000;
 
 type Tile = {
   id: string;
@@ -164,8 +167,13 @@ export default function Display() {
     };
   }, [configured, settings.eventId]);
 
-  // Games are held across polls so a refresh only reads scores.
+  // Games are held across polls so a failed read cannot blank the board, but
+  // each one is re-read as it ages: the frames move while another device
+  // scores, and an approved game hands its court to the next one.
   const games = useRef(new Map<string, GamePair>());
+  const readAt = useRef(new Map<string, number>());
+  const fresh = (key: string) =>
+    Date.now() - (readAt.current.get(key) ?? 0) < GAME_TTL_MS;
   // Team names change only when an entry does, so they are asked for rarely.
   const teams = useRef<{ at: number; names: string[] }>({ at: 0, names: [] });
 
@@ -177,20 +185,22 @@ export default function Display() {
         for (const spec of specs) {
           const key = `g${spec.gameId}`;
           const known = games.current.get(key);
-          if (known) {
+          if (known && fresh(key)) {
             next.push({ id: key, label: `Game ${spec.gameId}`, game: known, problem: null, loading: false });
             continue;
           }
           try {
             const game = await attempt(() => startGame(spec.gameId, spec.gameGUID), 2);
             games.current.set(key, game);
+            readAt.current.set(key, Date.now());
             next.push({ id: key, label: `Game ${spec.gameId}`, game, problem: null, loading: false });
           } catch (failure) {
             next.push({
               id: key,
               label: `Game ${spec.gameId}`,
-              game: null,
-              problem: message(failure),
+              // A failed re-read keeps the last good game on the board.
+              game: known ?? null,
+              problem: known ? null : message(failure),
               loading: false,
             });
           }
@@ -199,20 +209,27 @@ export default function Display() {
         for (const court of courtList) {
           const key = `c${court}`;
           const known = games.current.get(key);
-          if (known) {
+          if (known && fresh(key)) {
             next.push({ id: key, label: `Court ${court}`, game: known, problem: null, loading: false });
             continue;
           }
           try {
             const game = await currentGame(classId, court);
-            if (game) games.current.set(key, game);
+            if (game) {
+              games.current.set(key, game);
+              readAt.current.set(key, Date.now());
+            } else {
+              // Nothing left to score on this court, so the board says so
+              // instead of holding on to the game that just finished.
+              games.current.delete(key);
+            }
             next.push({ id: key, label: `Court ${court}`, game, problem: null, loading: false });
           } catch (failure) {
             next.push({
               id: key,
               label: `Court ${court}`,
-              game: null,
-              problem: message(failure),
+              game: known ?? null,
+              problem: known ? null : message(failure),
               loading: false,
             });
           }
@@ -274,6 +291,7 @@ export default function Display() {
   useEffect(() => {
     if (!configured || !valid) return;
     games.current.clear();
+    readAt.current.clear();
     const controller = new AbortController();
     let stopped = false;
     let timer: ReturnType<typeof setTimeout> | undefined;

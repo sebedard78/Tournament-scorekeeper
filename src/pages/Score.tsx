@@ -39,7 +39,7 @@ const message = (failure: unknown) =>
  * score was sent. Short enough that the other device's call is on screen while
  * the inning is still being scored.
  */
-const REFRESH_MS = 15_000;
+const REFRESH_MS = 5_000;
 
 /** eShoe's ringer percentage: ringers pitched over shoes pitched. */
 const ringPercent = (ringers: number, shoes: number) =>

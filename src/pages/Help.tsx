@@ -255,7 +255,7 @@ export default function Help() {
           <h4>Two devices on the same game</h4>
           <p>
             Both stay current. A panel re-reads its game every{" "}
-            <strong>15 seconds</strong>, and immediately when you come back to the
+            <strong>5 seconds</strong>, and immediately when you come back to the
             screen after the phone has been asleep. You never reload to see the other
             scorekeeper's call. It is also how two players share a court with no
             scorekeeper.
@@ -321,7 +321,7 @@ export default function Help() {
               filled in amber — the same answer as <strong>Pitches first</strong> on
               Score Entry.
             </li>
-            <li>It refreshes itself every 10 seconds.</li>
+            <li>It refreshes itself every 5 seconds.</li>
             <li>It only reads — leaving it on a TV all day cannot change a score.</li>
             <li>
               <span className="help-key">Pop Out</span> gives it its own window for a
@@ -436,7 +436,7 @@ export default function Help() {
             <li>
               <strong>Scoreboard</strong> — the games being scored right now: both
               names, the score, the court, and how many shoes and ringers each side
-              has. It updates itself every 10 seconds; there is nothing to refresh.
+              has. It updates itself every 5 seconds; there is nothing to refresh.
             </li>
             <li>
               <strong>Leaderboard</strong> — your class: place, won, lost and ringer
@@ -479,7 +479,7 @@ export default function Help() {
             </li>
             <li>
               A device each? You score your own calls and your opponent scores
-              theirs: every panel re-reads the game every 15 seconds, so the two
+              theirs: every panel re-reads the game every 5 seconds, so the two
               sheets stay together without either of you reloading.
             </li>
             <li>
@@ -563,7 +563,7 @@ export default function Help() {
               <tr>
                 <td>Can two people score the same game?</td>
                 <td>
-                  Yes. Both panels re-read the game every 15 seconds. Agree between
+                  Yes. Both panels re-read the game every 5 seconds. Agree between
                   you who approves it.
                 </td>
               </tr>

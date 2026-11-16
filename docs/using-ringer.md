@@ -83,7 +83,7 @@ The ten calls are No Score, 1 Point, 2 Points, 1 Ringer 3, 1 Ringer 4, 2 Ringers
 
 ### Two devices on the same game
 
-Both stay current. A panel re-reads its game every 15 seconds, and immediately when you come back to the screen after the phone has been asleep. You never need to reload to see the other scorekeeper's call. It is also how two players share a court with no scorekeeper.
+Both stay current. A panel re-reads its game every 5 seconds, and immediately when you come back to the screen after the phone has been asleep. You never need to reload to see the other scorekeeper's call. It is also how two players share a court with no scorekeeper.
 
 ### Fixing a wrong call
 
@@ -104,7 +104,7 @@ Both stay current. A panel re-reads its game every 15 seconds, and immediately w
 Press **Scoreboard** on a panel, or the **Scoreboard** tab. It shows the games loaded on Score Entry: both names (team names in doubles), the scores big, and the court / shoes / ringers line under them.
 
 - The name of whoever pitches first in the inning now being pitched is filled in amber — the same answer as **Pitches first** on Score Entry.
-- It refreshes itself every 10 seconds.
+- It refreshes itself every 5 seconds.
 - It only reads — leaving it running on a TV all day cannot change a score.
 - **Pop Out** gives it its own window for a second screen.
 - *Updated hh:mm:ss* is the last successful read; *Reconnecting* means eShoe is not answering and it is still trying.
@@ -147,7 +147,7 @@ You do not need Ringer to play, but where there is no spare scorekeeper your pho
 
 Open **https://eshoe-scoring-app.freebuff.page** on your phone. (If the director hands you a link or a printed code, open that instead — it sets the tournament for you.)
 
-- **Scoreboard** — the games being scored right now: both names, the score, the court, and how many shoes and ringers each side has. It updates itself every 10 seconds; there is nothing to refresh.
+- **Scoreboard** — the games being scored right now: both names, the score, the court, and how many shoes and ringers each side has. It updates itself every 5 seconds; there is nothing to refresh.
 - **Leaderboard** — your class: place, won, lost, and ringer percentage, refreshed every minute.
 
 Ringers are counted from the calls on the sheet, not by the app. **If something looks wrong, say so before the game is approved** — once a game is approved in eShoe it cannot be un-approved.
@@ -160,7 +160,7 @@ Most courts cannot spare a scorekeeper, so the two players can keep the sheet be
 2. Open **Score Entry**, choose the **Class**, **Court** and **Game** you were put on, and press **Load**.
 3. Check the two names, and that **Pitches first** is you or your opponent. If the flip went the other way, press **Flip**.
 4. Tap your name, then tap the call you just pitched. The call buttons release after every call, so each score is a deliberate tap. One device on the table records both sides the same way.
-5. A device each? You score your own calls and your opponent scores theirs: every panel re-reads the game every 15 seconds, so the two sheets stay together without either of you reloading.
+5. A device each? You score your own calls and your opponent scores theirs: every panel re-reads the game every 5 seconds, so the two sheets stay together without either of you reloading.
 6. Pressed the wrong call? **Undo Last Score** for the last one; for an earlier one, tap your name, tap that row of the scoresheet, then the correct call.
 7. When the game is over, agree the count with your opponent, then press **Approve Game** and **Confirm Approve Game**. eShoe cannot un-approve a game, so never approve a sheet the two of you have not agreed.
 
@@ -186,7 +186,7 @@ The **Practice** tab is a full scoresheet with no tournament behind it. Nothing 
 
 **Does it work offline?** The app opens without a connection, but scores cannot be read or sent until the internet is back.
 
-**Can two people score the same game?** Yes. Both panels re-read the game every 15 seconds, so each scorekeeper sees the other's calls. Agree between you who approves it.
+**Can two people score the same game?** Yes. Both panels re-read the game every 5 seconds, so each scorekeeper sees the other's calls. Agree between you who approves it.
 
 **Can a wrong score be undone after approval?** Not in eShoe. Correct it in eShoe's own admin pages, or ask the director before approving.
 
