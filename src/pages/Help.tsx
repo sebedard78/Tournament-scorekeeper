@@ -134,8 +134,10 @@ export default function Help() {
                 <td>
                   One row per class, because classes end differently. Points,
                   shoes, or both — whichever comes first. Score Entry stops
-                  taking calls at the limit; Undo still works. Ties lets a level
-                  game stand instead of playing extra innings.
+                  taking calls at the limit; Undo still works. <strong>Ties</strong>{" "}
+                  lets a level game stand. <strong>29</strong> drops the shoe limit
+                  for a game level at 29 or more and plays on. Extra play runs in
+                  two-inning blocks and the game is only called at the end of one.
                 </td>
               </tr>
             </tbody>

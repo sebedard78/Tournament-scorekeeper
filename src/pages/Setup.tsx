@@ -335,6 +335,15 @@ export default function Setup() {
                     >
                       Ties
                     </button>
+                    <button
+                      type="button"
+                      className={rule.rule29 ? "button button-tiny button-primary" : "button button-tiny"}
+                      aria-pressed={rule.rule29}
+                      onClick={() => setClassRule(item.eventClassId, { rule29: !rule.rule29 })}
+                      title="Level at 29 or more when the shoes run out: drop the shoe limit and play on in two-inning blocks"
+                    >
+                      29
+                    </button>
                   </div>
                 );
               })
@@ -342,8 +351,10 @@ export default function Setup() {
             <span className="hint">
               Whichever comes first. Score Entry stops taking calls when the game
               reaches either one — Undo still works if a call was wrong. Blank
-              boxes ignore that half. With Ties on a level game may stand; with it
-              off, a tied game plays extra innings.
+              boxes ignore that half. Ties: a level game may stand. 29: a game
+              level at 29 or more when the shoes run out loses its shoe limit and
+              plays on. Both kinds of extra play run in two-inning blocks, and a
+              game is only called at the end of a block.
             </span>
           </div>
         </div>

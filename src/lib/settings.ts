@@ -44,9 +44,22 @@ export type ClassRule = {
   shoes: string;
   /** A game may finish level. Off means extra innings break the tie. */
   ties: boolean;
+  /**
+   * The 29-point rule: a game level at 29 or more when the shoe limit arrives
+   * loses its shoe limit and plays on — in two-inning blocks — to a decision.
+   */
+  rule29: boolean;
 };
 
-export const DEFAULT_CLASS_RULE: ClassRule = { points: "", shoes: "", ties: false };
+/** The score both players must have reached for the 29-point rule to apply. */
+export const RULE_29_POINTS = 29;
+
+export const DEFAULT_CLASS_RULE: ClassRule = {
+  points: "",
+  shoes: "",
+  ties: false,
+  rule29: false,
+};
 
 const KEY = "ringer.setup.v1";
 
@@ -110,6 +123,7 @@ export type EndRule = {
   points: number | null;
   shoes: number | null;
   ties: boolean;
+  rule29: boolean;
 };
 
 const readLimit = (value: string) => {
@@ -136,6 +150,7 @@ export function endRule(
     points: readLimit(rule.points),
     shoes: readLimit(rule.shoes),
     ties: rule.ties,
+    rule29: rule.rule29,
   };
 }
 

@@ -26,7 +26,13 @@ import {
   type PitchRule,
   type Side,
 } from "../lib/firstPitch";
-import { endRule, isConfigured, loadSettings, panelCount } from "../lib/settings";
+import {
+  RULE_29_POINTS,
+  endRule,
+  isConfigured,
+  loadSettings,
+  panelCount,
+} from "../lib/settings";
 
 const message = (failure: unknown) =>
   failure instanceof Error ? failure.message : String(failure);
@@ -561,11 +567,24 @@ function GamePanel({
   ]
     .filter(Boolean)
     .join(" or ");
-  const reachedRule =
-    (ends.points !== null && leadingPoints >= ends.points) ||
-    (ends.shoes !== null && shoesPitched >= ends.shoes);
-  const needsExtraInnings = reachedRule && level && !ends.ties;
-  const gameOver = reachedRule && (!level || ends.ties);
+  const reachedPoints = ends.points !== null && leadingPoints >= ends.points;
+  const reachedShoes = ends.shoes !== null && shoesPitched >= ends.shoes;
+  const reachedRule = reachedPoints || reachedShoes;
+
+  // A tie is broken in two-inning blocks, and — with the 29-point rule on — a
+  // game that is level at 29 or more when the shoe limit arrives loses that
+  // limit and plays on to a decision. Both only end at a block boundary, so a
+  // game is never called in the middle of the block that decides it.
+  const rule29Applies =
+    ends.rule29 && reachedShoes && Math.min(p1Points, p2Points) >= RULE_29_POINTS;
+  const playingOn = reachedRule && level && (!ends.ties || rule29Applies);
+  const baseRows = ends.shoes === null ? null : ends.shoes / 2;
+  const extraRows =
+    baseRows === null ? 0 : Math.max(0, sheetRows.length - baseRows);
+  const inExtraInnings = extraRows > 0;
+  const blockDone = !inExtraInnings || extraRows % 2 === 0;
+  const gameOver = reachedRule && !playingOn && blockDone;
+  const needsExtraInnings = playingOn;
   const winner =
     p1Points > p2Points ? pair?.p1FullName ?? "" : pair?.p2FullName ?? "";
 
@@ -837,8 +856,10 @@ function GamePanel({
                   ? `Game over — tied at ${p1Points} (${endLabel}) · Undo if a call was wrong`
                   : `Game over — ${winner} wins ${leadingPoints}–${Math.min(p1Points, p2Points)} (${endLabel})`
                 : needsExtraInnings
-                  ? `Tied at ${p1Points} — extra innings (${endLabel})`
-                  : `Ends at ${endLabel} · ${leadingPoints} points, ${shoesPitched} shoes`}
+                  ? `Tied at ${p1Points} — ${rule29Applies ? "no shoe limit" : "extra innings"}, two-inning blocks (${endLabel})`
+                  : inExtraInnings && !blockDone
+                    ? `Ahead ${leadingPoints}–${Math.min(p1Points, p2Points)} — finish the two-inning block`
+                    : `Ends at ${endLabel} · ${leadingPoints} points, ${shoesPitched} shoes`}
             </p>
           ) : null}
 

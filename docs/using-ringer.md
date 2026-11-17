@@ -34,7 +34,7 @@ Open the address. You land on **System Setup**.
 | **Games Being Scored** | One, Two, Three or Four panels on Score Entry. Two is the normal. |
 | **Score Panel Size** | 20–80. 60 is the Windows split; 40 gives every row the same height. |
 | **Panel Font Size** | 30 fills the panel; lower scales it down. |
-| **Game Ends At** | One row per class, because classes end differently: points, shoes, or both, and a Ties switch. |
+| **Game Ends At** | One row per class, because classes end differently: points, shoes, and a **Ties** and **29** switch. |
 
 Then press **Check eShoe Connection**. A green line means it works and tells you how many classes it found, for example *“… — 12 classes found on this event.”*
 
@@ -58,7 +58,7 @@ From then on, any device that joined by scanning this event's code **cannot open
 
 - **Mode** — 1 faces towards the laptop, 2 faces away (upside down, for a screen read from the far side of the room), 3 is back-to-back stacked, 4 is back-to-back side by side. Set this to how your board actually hangs.
 - **Games Being Scored** — two games side by side is what the Windows client did. Three or four keep the same panel size and the screen scrolls to the rest.
-- **Game Ends At** — a row for every class in the event, because classes do not all end the same way: 40 points for class A, 35 points or 50 shoes for class B. Whichever limit is reached first ends the game, and the panel says who won — **Game over — Regina Bedard wins 59–57 (30 points)**. Calls stop taking scores at that point, so nothing can be entered past the end; **Undo** still works if a call was wrong. **Ties** lets a level game stand as a tie; with it off, a tied game keeps going into extra innings. Leave a box blank to ignore that half.
+- **Game Ends At** — a row for every class in the event, because classes do not all end the same way: 40 points for class A, 35 points or 50 shoes for class B. Whichever limit is reached first ends the game, and the panel says who won — **Game over — Regina Bedard wins 59–57 (30 points)**. Calls stop taking scores at that point, so nothing can be entered past the end; **Undo** still works if a call was wrong. **Ties** lets a level game stand as a tie; with it off, a tied game keeps going. **29** is the 29-point rule: a game level at 29 or more when the shoes run out loses its shoe limit and plays on to a decision. Extra play after a tie runs in two-inning blocks, and the game is only called at the end of a block. Leave a box blank to ignore that half.
 
 ## 5. Put the tournament on the other devices
 
