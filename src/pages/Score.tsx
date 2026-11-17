@@ -458,7 +458,7 @@ function GamePanel({
   }, [pollGameId, pollGUID, busy, loading]);
 
   const press = async (calledScore: number) => {
-    if (!pair || !target || busy || pair.approved) return;
+    if (!pair || !target || busy || pair.approved || gameOverRef.current) return;
     const chosen = target;
     const ok = await submit((game) =>
       chosen.kind === "frame"
@@ -541,21 +541,41 @@ function GamePanel({
   const eshoeShoesMatch =
     pair !== null && pair.p1Shoes === eshoeShoes && pair.p2Shoes === eshoeShoes;
 
-  // A game ends at the points set in Setup, or at the shoes, whichever comes
-  // first. Both numbers are read from the sheet rather than from eShoe's
-  // counters: a count-all game has eShoe reading double the shoes pitched.
-  const ends = useMemo(() => endRule(loadSettings()), []);
+  // A game ends at the points set for its class in Setup, or at the shoes,
+  // whichever comes first. Both numbers are read from the sheet rather than
+  // from eShoe's counters: a count-all game has eShoe reading double the shoes
+  // pitched. A level game either stands or plays extra innings, per the class.
+  const config = useMemo(() => loadSettings(), []);
+  const ends = useMemo(
+    () => endRule(config, pair?.eventClassId),
+    [config, pair?.eventClassId],
+  );
   const shoesPitched = eshoeShoes;
-  const leadingPoints = Math.max(pair?.p1Points ?? 0, pair?.p2Points ?? 0);
+  const p1Points = pair?.p1Points ?? 0;
+  const p2Points = pair?.p2Points ?? 0;
+  const leadingPoints = Math.max(p1Points, p2Points);
+  const level = p1Points === p2Points;
   const endLabel = [
     ends.points === null ? null : `${ends.points} points`,
     ends.shoes === null ? null : `${ends.shoes} shoes`,
   ]
     .filter(Boolean)
     .join(" or ");
-  const gameOver =
+  const reachedRule =
     (ends.points !== null && leadingPoints >= ends.points) ||
     (ends.shoes !== null && shoesPitched >= ends.shoes);
+  const needsExtraInnings = reachedRule && level && !ends.ties;
+  const gameOver = reachedRule && (!level || ends.ties);
+  const winner =
+    p1Points > p2Points ? pair?.p1FullName ?? "" : pair?.p2FullName ?? "";
+
+  // The call buttons are disabled while a game is over, and press() checks the
+  // same flag: a tap that was already in flight when the last call landed must
+  // not slip a point past the limit.
+  const gameOverRef = useRef(gameOver);
+  useEffect(() => {
+    gameOverRef.current = gameOver;
+  }, [gameOver]);
 
   // Count-all and handicap games run alternate first pitch whichever contestant
   // scored; an ordinary game runs cancellation. Handicap is read from the
@@ -802,10 +822,23 @@ function GamePanel({
           </div>
 
           {endLabel ? (
-            <p className={gameOver ? "game-end game-end-reached" : "game-end"}>
+            <p
+              className={
+                "game-end" +
+                (gameOver
+                  ? " game-end-reached"
+                  : needsExtraInnings
+                    ? " game-end-tied"
+                    : "")
+              }
+            >
               {gameOver
-                ? `Game over — ends at ${endLabel} (${leadingPoints} points, ${shoesPitched} shoes)`
-                : `Ends at ${endLabel} · ${leadingPoints} points, ${shoesPitched} shoes`}
+                ? level
+                  ? `Game over — tied at ${p1Points} (${endLabel}) · Undo if a call was wrong`
+                  : `Game over — ${winner} wins ${leadingPoints}–${Math.min(p1Points, p2Points)} (${endLabel})`
+                : needsExtraInnings
+                  ? `Tied at ${p1Points} — extra innings (${endLabel})`
+                  : `Ends at ${endLabel} · ${leadingPoints} points, ${shoesPitched} shoes`}
             </p>
           ) : null}
 
@@ -846,7 +879,7 @@ function GamePanel({
                 key={call.value}
                 type="button"
                 className="call-button"
-                disabled={!target || busy || pair.approved}
+                disabled={!target || busy || pair.approved || gameOver}
                 onClick={() => void press(call.value)}
               >
                 {call.label}

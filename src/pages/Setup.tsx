@@ -4,17 +4,20 @@ import {
   eventClasses,
   eventScoring,
   testConnection,
+  type EventClass,
   type ScoringMethod,
 } from "../lib/eshoe";
 import { PIN_PATTERN, hashPin, pinMatches } from "../lib/lock";
 import { readLogo } from "../lib/sponsor";
 import {
+  DEFAULT_CLASS_RULE,
   DEFAULT_SETTINGS,
   PANEL_CHOICES,
   SCOREBOARD_MODES,
   isConfigured,
   loadSettings,
   saveSettings,
+  type ClassRule,
   type RingerSettings,
 } from "../lib/settings";
 
@@ -32,6 +35,7 @@ export default function Setup() {
   const [settings, setSettings] = useState<RingerSettings>(() => loadSettings());
   const [result, setResult] = useState<Result>(null);
   const [classes, setClasses] = useState<number | null>(null);
+  const [classList, setClassList] = useState<EventClass[]>([]);
   const [scoring, setScoring] = useState<ScoringMethod | null>(null);
   const [checking, setChecking] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -86,6 +90,38 @@ export default function Setup() {
     } finally {
       setChecking(false);
     }
+  };
+
+  // The class list needs no token, so it is read as soon as there is a
+  // tournament number — the per-class end rules are set against it.
+  useEffect(() => {
+    if (!isConfigured(settings)) {
+      setClassList([]);
+      return undefined;
+    }
+    let cancelled = false;
+    eventClasses(settings.eventId.trim())
+      .then((list) => {
+        if (!cancelled) setClassList(list);
+      })
+      .catch(() => {
+        // Unreadable: whatever rules are already stored stay as they are.
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [settings.eventId, settings.token]);
+
+  const setClassRule = (eventClassId: number, patch: Partial<ClassRule>) => {
+    const key = String(eventClassId);
+    setSettings((current) => ({
+      ...current,
+      classRules: {
+        ...current.classRules,
+        [key]: { ...(current.classRules[key] ?? DEFAULT_CLASS_RULE), ...patch },
+      },
+    }));
+    setSaved(false);
   };
 
   // The logo is shrunk to a leaderboard-sized image before it is kept, so a
@@ -254,32 +290,60 @@ export default function Setup() {
         ) : null}
 
         <div className="field-row">
-          <label htmlFor="endPoints">Game Ends At</label>
+          <label>Game Ends At</label>
           <div className="field-control">
-            <input
-              id="endPoints"
-              inputMode="numeric"
-              className="input-short"
-              value={settings.endPoints}
-              onChange={(event) => update({ endPoints: digits(event.target.value) })}
-              placeholder="points"
-              aria-label="Points that end a game"
-            />
-            <span className="hint hint-inline">points or</span>
-            <input
-              id="endShoes"
-              inputMode="numeric"
-              className="input-short"
-              value={settings.endShoes}
-              onChange={(event) => update({ endShoes: digits(event.target.value) })}
-              placeholder="shoes"
-              aria-label="Shoes that end a game"
-            />
-            <span className="hint hint-inline">shoes — whichever comes first</span>
+            {classList.length === 0 ? (
+              <span className="hint">
+                A tournament number brings this event's classes here, so each
+                one can end its games differently.
+              </span>
+            ) : (
+              classList.map((item) => {
+                const rule =
+                  settings.classRules[String(item.eventClassId)] ?? DEFAULT_CLASS_RULE;
+                return (
+                  <div className="class-rule" key={item.eventClassId}>
+                    <span className="class-rule-code">{item.classCode}</span>
+                    <input
+                      inputMode="numeric"
+                      className="input-short"
+                      value={rule.points}
+                      onChange={(event) =>
+                        setClassRule(item.eventClassId, { points: digits(event.target.value) })
+                      }
+                      placeholder="points"
+                      aria-label={`${item.classCode}: points that end a game`}
+                    />
+                    <span className="hint hint-inline">points or</span>
+                    <input
+                      inputMode="numeric"
+                      className="input-short"
+                      value={rule.shoes}
+                      onChange={(event) =>
+                        setClassRule(item.eventClassId, { shoes: digits(event.target.value) })
+                      }
+                      placeholder="shoes"
+                      aria-label={`${item.classCode}: shoes that end a game`}
+                    />
+                    <span className="hint hint-inline">shoes</span>
+                    <button
+                      type="button"
+                      className={rule.ties ? "button button-tiny button-primary" : "button button-tiny"}
+                      aria-pressed={rule.ties}
+                      onClick={() => setClassRule(item.eventClassId, { ties: !rule.ties })}
+                      title="A game may finish level instead of playing extra innings"
+                    >
+                      Ties
+                    </button>
+                  </div>
+                );
+              })
+            )}
             <span className="hint">
-              Score Entry says so when the game reaches either one. Leave a box
-              blank to ignore it. This is Ringer's own rule, so a game can be set
-              to 35 points or 50 shoes even when the eShoe class says otherwise.
+              Whichever comes first. Score Entry stops taking calls when the game
+              reaches either one — Undo still works if a call was wrong. Blank
+              boxes ignore that half. With Ties on a level game may stand; with it
+              off, a tied game plays extra innings.
             </span>
           </div>
         </div>

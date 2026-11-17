@@ -132,8 +132,10 @@ export default function Help() {
                   <strong>Game Ends At</strong>
                 </td>
                 <td>
-                  Points, shoes, or both — whichever comes first. Blank boxes are
-                  ignored, and Score Entry says when the game has reached it.
+                  One row per class, because classes end differently. Points,
+                  shoes, or both — whichever comes first. Score Entry stops
+                  taking calls at the limit; Undo still works. Ties lets a level
+                  game stand instead of playing extra innings.
                 </td>
               </tr>
             </tbody>
