@@ -137,9 +137,10 @@ export default function Help() {
                   taking calls at the limit; Undo still works. <strong>Ties</strong>{" "}
                   lets a level game stand. <strong>29</strong> is the 29-point rule:
                   once the shoes are in with both players on 29 or more, the shoe
-                  limit stops deciding the game and it plays on to the points
-                  limit. Extra play runs in two-inning blocks and the game is only
-                  called at the end of one.
+                  limit stops deciding the game and it plays straight on to the
+                  points limit. The two-inning tiebreak is only for a game that is
+                  level when a limit arrives; with the 29 rule in play that tie no
+                  longer applies.
                 </td>
               </tr>
             </tbody>
