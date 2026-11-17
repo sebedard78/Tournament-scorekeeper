@@ -308,6 +308,13 @@ export default function Help() {
               confirm. Scoring stops once a game is approved.
             </li>
             <li>
+              <strong>Game end:</strong> when the class's limit from Setup is reached
+              the panel says “Game over — Regina Bedard wins 59–57” and the calls
+              stop taking scores; Undo still works. A game level when a limit
+              arrives is called at the end of a two-inning block, or may stand
+              when Ties is on; with 29 on it carries on to the point limit instead.
+            </li>
+            <li>
               <span className="help-key">Print Scoresheet</span> prints that panel's
               sheet on its own.
             </li>

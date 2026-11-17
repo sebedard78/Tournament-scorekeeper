@@ -97,6 +97,7 @@ Both stay current. A panel re-reads its game every 5 seconds, and immediately wh
 
 - **Reload Game** re-reads the game from eShoe if you think the screen is behind.
 - **Approve Game** asks first: the button becomes **Confirm Approve Game**; press again. **eShoe has no un-approve**, so check the sheet before you confirm. Scoring stops once a game is approved.
+- **Game end:** when the class's limit from Setup is reached, the panel says *“Game over — Regina Bedard wins 59–57”* and the calls stop taking scores; Undo still works. A game level when a limit arrives is called at the end of a two-inning block, or may stand when **Ties** is on; with **29** on it carries straight on to the point limit instead.
 - **Print Scoresheet** prints that panel's sheet on its own.
 - **Count-all shoes:** after you approve, the panel may show *“eShoe shoes: enter 36 for both players (it reads 72).”* eShoe adds two shoes per call instead of two per inning. Open the game in eShoe, type that number for both players, and the note goes away once they match.
 - A red message after a call means eShoe's edge failed. Press the call again — the app checks whether the call already landed before it retries, so nothing is recorded twice.
@@ -165,6 +166,7 @@ Most courts cannot spare a scorekeeper, so the two players can keep the sheet be
 5. A device each? You score your own calls and your opponent scores theirs: every panel re-reads the game every 5 seconds, so the two sheets stay together without either of you reloading.
 6. Pressed the wrong call? **Undo Last Score** for the last one; for an earlier one, tap your name, tap that row of the scoresheet, then the correct call.
 7. When the game is over, agree the count with your opponent, then press **Approve Game** and **Confirm Approve Game**. eShoe cannot un-approve a game, so never approve a sheet the two of you have not agreed.
+8. When the class's limit is reached the panel says **Game over** and the calls stop taking scores. If a call was wrong, ask for an **Undo** rather than entering it again.
 
 ## Practice a game on your own
 
