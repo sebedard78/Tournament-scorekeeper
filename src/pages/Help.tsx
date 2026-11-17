@@ -135,9 +135,11 @@ export default function Help() {
                   One row per class, because classes end differently. Points,
                   shoes, or both — whichever comes first. Score Entry stops
                   taking calls at the limit; Undo still works. <strong>Ties</strong>{" "}
-                  lets a level game stand. <strong>29</strong> drops the shoe limit
-                  for a game level at 29 or more and plays on. Extra play runs in
-                  two-inning blocks and the game is only called at the end of one.
+                  lets a level game stand. <strong>29</strong> is the 29-point rule:
+                  once the shoes are in with both players on 29 or more, the shoe
+                  limit stops deciding the game and it plays on to the points
+                  limit. Extra play runs in two-inning blocks and the game is only
+                  called at the end of one.
                 </td>
               </tr>
             </tbody>
