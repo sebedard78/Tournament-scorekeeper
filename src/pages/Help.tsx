@@ -214,8 +214,8 @@ export default function Help() {
           </ol>
           <p>
             On a new device, point the <strong>phone's own camera</strong> at the
-            code and open the link. Ringer opens already set up for this tournament,
-            and — if a PIN is set — with Setup locked.
+            code and open the link. Ringer opens on <strong>Score Entry</strong>, already
+            set up for this tournament, and — if a PIN is set — with Setup locked.
           </p>
           <div className="help-note help-note-warn">
             <p>

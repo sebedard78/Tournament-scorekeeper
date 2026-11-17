@@ -68,7 +68,7 @@ On your device: Setup → **QR code**. That screen carries the event name and di
 2. Press **Copy link** and send it in a message, or
 3. On a device that already has Ringer open, press **Scan a code**.
 
-On a new device, point the **phone's own camera** at the printed code and open the link. Ringer opens already set up for this tournament, and — if a PIN is set — with Setup locked.
+On a new device, point the **phone's own camera** at the printed code and open the link. Ringer opens on **Score Entry**, already set up for this tournament, and — if a PIN is set — with Setup locked.
 
 > **The code is the keys to the tournament.** Anyone who scans it can score this event. Hand it to scorekeepers — and to the players on a court with no scorekeeper, who keep their own sheet — but only to people who should be scoring.
 

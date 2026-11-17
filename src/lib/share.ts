@@ -12,12 +12,18 @@ import { loadSettings, saveSettings, type RingerSettings } from "./settings";
 
 export type Shared = { eventId: string; token: string; lockHash: string };
 
-/** The link a code carries: this app, with the tournament and token on it. */
+/**
+ * The link a code carries: this app, with the tournament and token on it.
+ *
+ * It points at Score Entry. A device is handed a code so it can score, and the
+ * code has already done Setup's job — sending it to Setup would only ask for a
+ * PIN it has no business needing.
+ */
 export function shareLink(
   settings: RingerSettings,
   origin: string = window.location.origin,
 ): string {
-  const url = new URL("/", origin);
+  const url = new URL("/score", origin);
   url.searchParams.set("event", settings.eventId.trim());
   const token = settings.token.trim();
   if (token) url.searchParams.set("token", token);
@@ -86,6 +92,9 @@ export function applyLinkFromAddress(): boolean {
   url.searchParams.delete("event");
   url.searchParams.delete("token");
   url.searchParams.delete("lock");
+  // A scan opens Score Entry. Codes printed before the links carried that path
+  // still point at the root, so a link that lands there is moved along too.
+  if (url.pathname === "/" || url.pathname === "") url.pathname = "/score";
   window.history.replaceState({}, "", `${url.pathname}${url.search}${url.hash}`);
   return true;
 }
