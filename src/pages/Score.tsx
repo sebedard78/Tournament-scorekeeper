@@ -578,9 +578,25 @@ function GamePanel({
   const rule29Applies =
     ends.rule29 && reachedShoes && Math.min(p1Points, p2Points) >= RULE_29_POINTS;
   const playingOn = reachedRule && level && (!ends.ties || rule29Applies);
-  const baseRows = ends.shoes === null ? null : ends.shoes / 2;
+
+  // Where the extra play began: the inning in which a limit first arrived with
+  // the game level. Blocks are two innings counted from there, whichever limit
+  // started it — a points-only game gets them just the same as a shoe-limit one.
+  const extraStartRow = (() => {
+    if (ends.points === null && ends.shoes === null) return null;
+    for (let index = 0; index < sheetRows.length; index += 1) {
+      const row = sheetRows[index];
+      const lead = Math.max(row.p1Score, row.p2Score);
+      const hit =
+        (ends.points !== null && lead >= ends.points) ||
+        (ends.shoes !== null && (index + 1) * 2 >= ends.shoes);
+      if (!hit) continue;
+      return row.p1Score === row.p2Score ? index + 1 : null;
+    }
+    return null;
+  })();
   const extraRows =
-    baseRows === null ? 0 : Math.max(0, sheetRows.length - baseRows);
+    extraStartRow === null ? 0 : Math.max(0, sheetRows.length - extraStartRow);
   const inExtraInnings = extraRows > 0;
   const blockDone = !inExtraInnings || extraRows % 2 === 0;
   const gameOver = reachedRule && !playingOn && blockDone;
