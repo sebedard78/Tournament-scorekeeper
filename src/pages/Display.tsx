@@ -445,6 +445,10 @@ function BoardTile({
     pitchRule,
   );
   const firstSide = order[order.length - 1];
+  // The amber block-off is there to flag the alternate rule a handicap brings.
+  // An ordinary game follows "scorer pitches first", which the scorer already
+  // knows from the sheet, so the tile stays plain.
+  const markFirst = handicap;
 
   /** A doubles side is known by its team; the API only knows players. */
   const sideLabel = (members: LiveRow[], fullName: string) => {
@@ -484,9 +488,9 @@ function BoardTile({
     // The five lines of the Windows board: name, score, name, score, then the
     // court, the shoe count and both ringers.
     <article className={`court court-colour-${position}`}>
-      {nameCell(sides.p1, game.p1FullName, firstSide === 1)}
+      {nameCell(sides.p1, game.p1FullName, markFirst && firstSide === 1)}
       {scoreCell(game.p1Forfeit, game.p1Points)}
-      {nameCell(sides.p2, game.p2FullName, firstSide === 2)}
+      {nameCell(sides.p2, game.p2FullName, markFirst && firstSide === 2)}
       {scoreCell(game.p2Forfeit, game.p2Points)}
       <FitCell className="court-shoes" factor={factor}>
         <span>{shoes}</span>

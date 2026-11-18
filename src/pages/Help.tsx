@@ -340,9 +340,10 @@ export default function Help() {
           </p>
           <ul>
             <li>
-              The name of whoever pitches first in the inning now being pitched is
-              filled in amber — the same answer as <strong>Pitches first</strong> on
-              Score Entry.
+              In a handicap game, the name of whoever pitches first in the inning
+              now being pitched is filled in amber — the same answer as{" "}
+              <strong>Pitches first</strong> on Score Entry. An ordinary game is
+              left plain.
             </li>
             <li>It refreshes itself every 5 seconds.</li>
             <li>It only reads — leaving it on a TV all day cannot change a score.</li>
