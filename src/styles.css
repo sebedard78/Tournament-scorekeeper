@@ -80,6 +80,7 @@ body {
 
 .app-nav {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.2rem;
   margin-left: auto;
 }
@@ -3021,4 +3022,244 @@ select:focus {
   background: #fbbf24;
   border-color: #b98607;
   color: #000;
+}
+
+/* ---- games: every game in the event, and paper catch-up ---- */
+
+/* eShoe's own entry sheet, rearranged for a wall of games: a row per player,
+   the class / game / court repeated on both so any row can be read alone. */
+.games {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  flex-direction: column;
+  border: 1px solid var(--line);
+  background: var(--panel);
+}
+
+.games-head {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.6rem;
+  padding: 0.3rem 0.5rem;
+  border-bottom: 1px solid var(--line-soft);
+  background: #f8fafc;
+}
+
+.games-head h1 {
+  margin: 0;
+  font-size: 0.88rem;
+  letter-spacing: 0.02em;
+}
+
+.games-meta {
+  font-size: 0.68rem;
+  color: var(--muted);
+}
+
+.games-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+  margin-left: auto;
+}
+
+.games-tab {
+  min-height: 1.6rem;
+  padding: 0.05rem 0.6rem;
+  border: 1px solid var(--line);
+  border-radius: 0.45rem;
+  background: #fff;
+  color: var(--muted);
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.72rem;
+}
+
+.games-tab:hover {
+  border-color: #94a3b8;
+  color: var(--ink);
+}
+
+.games-tab-active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.games-reply {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0.3rem 0.5rem 0;
+}
+
+.games-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: 0 0.4rem 0.5rem;
+}
+
+.games-empty {
+  margin: 1.2rem 0.4rem;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.games-class {
+  margin-top: 0.7rem;
+}
+
+.games-class h2 {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.4rem;
+  margin: 0 0 0.15rem;
+  padding: 0 0.1rem;
+  font-size: 0.8rem;
+}
+
+.games-class-meta {
+  font-size: 0.66rem;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.games-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.76rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.games-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 0.3rem 0.4rem;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--muted);
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-align: left;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.games-table td {
+  padding: 0.16rem 0.4rem;
+  border-bottom: 1px solid var(--line-soft);
+  white-space: nowrap;
+}
+
+.games-table tbody tr {
+  cursor: pointer;
+}
+
+.games-table .num {
+  text-align: right;
+}
+
+/* Each game is one band of two rows, separated by a heavier line; every other
+   game is tinted, the way eShoe's sheet bands them. */
+.games-table .games-first-of-two td {
+  border-top: 2px solid var(--line);
+}
+
+.games-table tbody tr.games-alt td {
+  background: #f8fafc;
+}
+
+.games-table tbody tr:hover td {
+  background: #eef2f7;
+}
+
+.games-player {
+  overflow: hidden;
+  max-width: 16rem;
+  text-overflow: ellipsis;
+}
+
+.games-points {
+  font-weight: 600;
+}
+
+.games-approved td {
+  color: var(--muted);
+}
+
+.games-final {
+  display: inline-block;
+  width: 1rem;
+  height: 1rem;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--muted);
+  font-size: 0.7rem;
+  line-height: 0.86rem;
+  text-align: center;
+}
+
+.games-final-on {
+  border-color: var(--ok);
+  color: var(--ok);
+}
+
+/* The manual entry panel: a dialog over the list, because a call belongs to
+   one game and the list has to stay behind it. */
+.games-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.6rem;
+}
+
+.games-dialog {
+  position: relative;
+  z-index: 41;
+  width: min(46rem, 100%);
+  max-height: 100%;
+}
+
+.games-dialog .call-grid {
+  padding: 0.35rem 0 0.2rem;
+}
+
+.games-dialog .score-target {
+  display: flex;
+  padding: 0.1rem 0 0.25rem;
+}
+
+.games-dialog .hint {
+  display: block;
+  margin: 0.3rem 0 0;
+}
+
+/* Five actions on a phone: the row wraps instead of pushing Close off-screen. */
+.games-dialog .dialog-buttons {
+  flex-wrap: wrap;
+}
+
+/* The class switcher sits inside the list, not in the header, so it starts at
+   the left edge and keeps its own spacing above the class's table. */
+.games-class-tabs {
+  margin: 0.55rem 0 0;
+  padding: 0 0.1rem;
+}
+
+.games-class-tabs .games-tab {
+  min-width: 2.1rem;
+  font-weight: 600;
 }
