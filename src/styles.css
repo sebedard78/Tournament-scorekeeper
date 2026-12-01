@@ -3263,3 +3263,117 @@ select:focus {
   min-width: 2.1rem;
   font-weight: 600;
 }
+
+/* ---- next up: the game standing in front of every court ---- */
+
+/* Inside the Games screen the board takes the whole list area; in its own
+   window it already has the screen. */
+.games-body-board {
+  display: flex;
+  overflow: hidden;
+  padding: 0;
+}
+
+/* Dark, like the scoreboard, so the two read the same on a wall. */
+.nextup-courts {
+  display: grid;
+  flex: 1 1 auto;
+  min-height: 0;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  grid-auto-rows: min-content;
+  gap: 0.6rem;
+  padding: 0.7rem;
+  overflow: auto;
+  align-content: start;
+}
+
+.nextup-card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 0.3rem;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid #2a323b;
+  border-radius: 0.5rem;
+  background: #161c22;
+}
+
+/* A court with nothing left to start stays on the board, greyed. */
+.nextup-card-done {
+  opacity: 0.55;
+}
+
+.nextup-head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.nextup-court {
+  font-size: 1.05rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* The class sits at the other end of the card, so a board running several
+   classes can be read one card at a time. */
+.nextup-class {
+  margin-left: auto;
+  padding: 0.05rem 0.4rem;
+  border: 1px solid #3a444f;
+  border-radius: 999px;
+  color: #c9a07f;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+}
+
+.nextup-game {
+  color: #9aa6b2;
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.nextup-players {
+  display: flex;
+  margin: 0;
+  padding: 0;
+  flex-direction: column;
+  gap: 0.3rem;
+  list-style: none;
+}
+
+.nextup-player {
+  display: flex;
+  min-width: 0;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.nextup-player + .nextup-player {
+  padding-top: 0.3rem;
+  border-top: 1px solid #222b34;
+}
+
+.nextup-name {
+  flex: 1 1 auto;
+  overflow: hidden;
+  font-size: 1.15rem;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.nextup-seed,
+.nextup-avg {
+  color: #9aa6b2;
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.nextup-none {
+  margin: 0;
+  color: #9aa6b2;
+  font-size: 0.85rem;
+}

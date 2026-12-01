@@ -1,7 +1,8 @@
 import { Fragment, useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import type { EventClass, GamePair } from "../lib/eshoe";
-import { activeGame, loadDraw, loadPairs, type GameEntry } from "../lib/games";
+import { activeGame, courtSeats, loadDraw, loadPairs, type GameEntry } from "../lib/games";
+import { NextUpBoard } from "../components/NextUp";
 import { PIN_PATTERN, pinMatches } from "../lib/lock";
 import { isConfigured, loadSettings } from "../lib/settings";
 
@@ -13,10 +14,11 @@ const digits = (value: string) => value.replace(/[^0-9]/g, "");
 const average = (value: number | undefined) =>
   typeof value === "number" && Number.isFinite(value) ? `${value.toFixed(2)}%` : "—";
 
-type View = "active" | "classes" | "all";
+type View = "active" | "next" | "classes" | "all";
 
 const VIEWS: { id: View; label: string }[] = [
   { id: "active", label: "Active games" },
+  { id: "next", label: "Next up" },
   { id: "classes", label: "Classes" },
   { id: "all", label: "All games" },
 ];
@@ -203,6 +205,15 @@ export default function Games() {
   const shownRows = shown
     ? entries.filter((game) => game.classId === shown.eventClassId)
     : [];
+  // Who is on deck on every court: the first game of each that has not been
+  // started. It is computed from what the list has already read, so it fills in
+  // as the draw is walked.
+  const seats = courtSeats(entries);
+
+  // A board for the players to read gets its own window, out of this one's way.
+  const popOut = () => {
+    window.open("/games/next", "ringer-next", "popup=yes,width=1280,height=900");
+  };
 
   const table = (rows: GameEntry[], zebra = true) => (
     <table className="games-table">
@@ -348,8 +359,10 @@ export default function Games() {
         </p>
       ) : null}
 
-      <div className="games-body">
-        {view === "classes" ? (
+      <div className={view === "next" ? "games-body games-body-board" : "games-body"}>
+        {view === "next" ? (
+          <NextUpBoard seats={seats} loading={loading} onPopOut={popOut} />
+        ) : view === "classes" ? (
           classes.length === 0 ? (
             <p className="games-empty">
               {loading ? "Reading the draw…" : "No classes in this tournament."}

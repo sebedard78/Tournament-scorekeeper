@@ -7,6 +7,7 @@ import Score from "./pages/Score";
 import Leaderboard from "./pages/Leaderboard";
 import Display from "./pages/Display";
 import Games from "./pages/Games";
+import NextUp from "./pages/NextUp";
 import Practice from "./pages/Practice";
 import Share from "./pages/Share";
 import Help from "./pages/Help";
@@ -37,6 +38,7 @@ createRoot(document.getElementById("root")!).render(
           <Route path="/score" element={<Score />} />
           <Route path="/leaderboard" element={<Leaderboard />} />
           <Route path="/games" element={<Games />} />
+          <Route path="/games/next" element={<NextUp />} />
           <Route path="/display" element={<Display />} />
           <Route path="/practice" element={<Practice />} />
           <Route path="/qr" element={<Share />} />

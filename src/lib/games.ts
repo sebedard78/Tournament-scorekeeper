@@ -143,3 +143,125 @@ export const startedGame = (entry: GameEntry) =>
 /** Scoring has begun and the game has not been signed off. */
 export const activeGame = (entry: GameEntry) =>
   startedGame(entry) && !entry.pair?.approved;
+
+/**
+ * One court's place in the draw.
+ *
+ * `at` is the game standing in front of the court: the walk steps over games
+ * that are being played or have been signed off, because those already have
+ * their players.
+ */
+export type CourtSeat = {
+  classId: number;
+  classCode: string;
+  classDescription: string;
+  court: number;
+  /** The court's draw in game order, with whatever has been read. */
+  games: GameEntry[];
+  /** Index of the game on deck; `games.length` once the court is done. */
+  at: number;
+};
+
+/** The game on deck for a court, or null when its draw is finished. */
+export const seatGame = (seat: CourtSeat): GameEntry | null =>
+  seat.games[seat.at] ?? null;
+
+/**
+ * One seat per court, at the first game that is neither in play nor final.
+ *
+ * A game still being read is left standing: it may be the one on deck, and the
+ * seat moves on by itself once its answer lands.
+ */
+export function courtSeats(entries: GameEntry[]): CourtSeat[] {
+  const byCourt = new Map<string, CourtSeat>();
+
+  for (const entry of entries) {
+    const key = `${entry.classId}:${entry.court}`;
+    let seat = byCourt.get(key);
+    if (!seat) {
+      seat = {
+        classId: entry.classId,
+        classCode: entry.classCode,
+        classDescription: entry.classDescription,
+        court: entry.court,
+        games: [],
+        at: 0,
+      };
+      byCourt.set(key, seat);
+    }
+    seat.games.push(entry);
+  }
+
+  for (const seat of byCourt.values()) {
+    while (seat.at < seat.games.length) {
+      const game = seat.games[seat.at];
+      if (!game.pair || (!game.pair.approved && !startedGame(game))) break;
+      seat.at += 1;
+    }
+  }
+
+  return [...byCourt.values()];
+}
+
+/**
+ * Walk a court forward to the first game that has not been started yet.
+ *
+ * Only the game standing in front is read on a normal pass, so a board left
+ * open can be kept current with one request per court.
+ */
+export async function seekSeat(
+  seat: CourtSeat,
+  signal?: AbortSignal,
+): Promise<CourtSeat> {
+  const games = [...seat.games];
+  let at = seat.at;
+
+  while (at < games.length) {
+    const game = games[at];
+    let pair: GamePair;
+    try {
+      pair = await attempt(
+        () => startGame(game.gameId, game.gameGUID, signal),
+        3,
+      );
+    } catch (failure) {
+      // The seat stays where it is; the next pass reads it again.
+      games[at] = { ...game, pair: null, problem: message(failure) };
+      return { ...seat, games, at };
+    }
+
+    const read = { ...game, pair, problem: null };
+    games[at] = read;
+    if (!pair.approved && !startedGame(read)) {
+      return { ...seat, games, at };
+    }
+    at += 1;
+  }
+
+  return { ...seat, games, at };
+}
+
+/** Walk every court forward, a few at a time, keeping their order. */
+export async function seekSeats(
+  seats: CourtSeat[],
+  signal?: AbortSignal,
+  width = 4,
+): Promise<CourtSeat[]> {
+  const out = [...seats];
+  let next = 0;
+
+  const worker = async () => {
+    while (!signal?.aborted) {
+      const index = next;
+      next += 1;
+      if (index >= seats.length) return;
+      out[index] = await seekSeat(seats[index], signal);
+    }
+  };
+
+  await Promise.all(
+    Array.from({ length: Math.min(width, seats.length) }, () => worker()),
+  );
+
+  return out;
+}

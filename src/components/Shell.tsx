@@ -12,9 +12,10 @@ const LINKS = [
 export function Shell({ children }: { children: React.ReactNode }) {
   const settings = loadSettings();
   const { pathname } = useLocation();
-  // The scoreboard is a wall display: it gets the whole screen, with no app bar
-  // above it, and its own bar only for popping out and getting back.
-  const board = pathname === "/display";
+  // The scoreboard and the next-up board are wall displays: they get the whole
+  // screen, with no app bar above them, and their own bar for popping out and
+  // getting back.
+  const board = pathname === "/display" || pathname === "/games/next";
 
   return (
     <div className="app">
