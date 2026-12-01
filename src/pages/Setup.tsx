@@ -458,7 +458,7 @@ export default function Setup() {
             </select>
             <span className="hint">
               {settings.mode === "2"
-                ? "The board is drawn upside down, for a screen read from the far side."
+                ? "The board stays the right way up, for a screen standing on the far side of the desk."
                 : settings.mode === "3"
                   ? "Two boards, one above the other, the lower one upside down."
                   : settings.mode === "4"

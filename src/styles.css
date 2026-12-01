@@ -2133,11 +2133,11 @@ select:focus {
   border-left: 1px solid #2a323b;
 }
 
-/* Facing away from the laptop: the whole board stands on its head, so the
-   audience on the far side reads it the right way up. */
-.display-mode-2 .display-board {
-  transform: rotate(180deg);
-}
+/* Facing away from the laptop: the board is drawn the right way up, as the
+   Windows client drew it — it never turned the board's text over, it only
+   rearranged its own score panels. Mode 2 is the same board for a screen
+   standing on the far side of the desk; modes 3 and 4 are the ones that add a
+   board facing the other way. */
 
 /* A second screen gets the board in its own window, out of this one's way. */
 .display-pop {

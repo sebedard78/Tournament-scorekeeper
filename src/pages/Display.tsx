@@ -39,6 +39,17 @@ const POLL_MS = 5_000;
 /** How old a tile's game may be before the board reads it again. */
 const GAME_TTL_MS = 4_000;
 
+/**
+ * How long a game whose scores were approved keeps the board.
+ *
+ * A scorekeeper approves a game at the end of it. The board would otherwise
+ * jump to the court's next game on its next read, and nobody at the wall would
+ * get to read the final score. It holds the finished game for a few minutes and
+ * then takes the next game itself, so a board left open all day follows the
+ * draw without being touched.
+ */
+const HOLD_APPROVED_MS = 3 * 60_000;
+
 type Tile = {
   id: string;
   label: string;
@@ -56,13 +67,31 @@ const message = (failure: unknown) =>
 const within = (value: number, low: number, high: number) =>
   Number.isFinite(value) ? Math.min(Math.max(value, low), high) : low;
 
-/** The first game in a court's draw that has not been signed off. */
-async function currentGame(classId: number, court: number): Promise<GamePair | null> {
+/** The next game on the court a finished game was played on. */
+async function nextOnCourt(finished: GamePair): Promise<GamePair | null> {
+  const court = Number(finished.court);
+  if (!Number.isInteger(court) || court <= 0) return null;
+  return currentGame(finished.eventClassId, court, finished.game);
+}
+
+/**
+ * The first game in a court's draw that has not been signed off.
+ *
+ * `after` is the game the board has just left: its court moves on down the
+ * draw, and an earlier game that was never signed off is not the next game to
+ * be played — it is history the board must not go back to.
+ */
+async function currentGame(
+  classId: number,
+  court: number,
+  after = 0,
+): Promise<GamePair | null> {
   const draw = await courtGames(classId, court);
   const ordered = [...draw].sort((a, b) => a.game - b.game);
+  const candidates = after > 0 ? ordered.filter((entry) => entry.game > after) : ordered;
 
   let lastProblem: unknown = null;
-  for (const entry of ordered) {
+  for (const entry of candidates) {
     try {
       const game = await attempt(() => startGame(entry.gameId, entry.gameGUID), 2);
       if (!game.approved) return game;
@@ -71,6 +100,7 @@ async function currentGame(classId: number, court: number): Promise<GamePair | n
     }
   }
 
+  // Every read failed: say so rather than claiming the court is finished.
   if (lastProblem) throw lastProblem;
   return null;
 }
@@ -172,8 +202,24 @@ export default function Display() {
   // scores, and an approved game hands its court to the next one.
   const games = useRef(new Map<string, GamePair>());
   const readAt = useRef(new Map<string, number>());
+  // When each tile's game was first seen approved, so the board knows how long
+  // the final score has been up.
+  const approvedAt = useRef(new Map<string, number>());
   const fresh = (key: string) =>
     Date.now() - (readAt.current.get(key) ?? 0) < GAME_TTL_MS;
+  /** Note a game's approval the moment it is seen, and forget it otherwise. */
+  const stamp = (key: string, game: GamePair | null) => {
+    if (game?.approved) {
+      if (!approvedAt.current.has(key)) approvedAt.current.set(key, Date.now());
+    } else {
+      approvedAt.current.delete(key);
+    }
+  };
+  /** Is this tile still holding a game that has just been signed off? */
+  const holding = (key: string, game: GamePair | null) => {
+    const since = approvedAt.current.get(key);
+    return Boolean(game?.approved) && since !== undefined && Date.now() - since < HOLD_APPROVED_MS;
+  };
   // Team names change only when an entry does, so they are asked for rarely.
   const teams = useRef<{ at: number; names: string[] }>({ at: 0, names: [] });
 
@@ -184,15 +230,34 @@ export default function Display() {
       if (mode === "games") {
         for (const spec of specs) {
           const key = `g${spec.gameId}`;
-          const known = games.current.get(key);
-          if (known && fresh(key)) {
+          const known = games.current.get(key) ?? null;
+          // The final score of an approved game stays up for a few minutes,
+          // and then the tile follows its court to the next game.
+          if (holding(key, known)) {
+            next.push({ id: key, label: `Game ${spec.gameId}`, game: known, problem: null, loading: false });
+            continue;
+          }
+          if (known && !known.approved && fresh(key)) {
             next.push({ id: key, label: `Game ${spec.gameId}`, game: known, problem: null, loading: false });
             continue;
           }
           try {
-            const game = await attempt(() => startGame(spec.gameId, spec.gameGUID), 2);
-            games.current.set(key, game);
-            readAt.current.set(key, Date.now());
+            // The game on the board is re-read on its own while it is being
+            // scored — it is the only one whose numbers can move. Once it is
+            // signed off, the court's next game takes the tile.
+            const game =
+              known && !known.approved
+                ? await attempt(() => startGame(known.gameId, known.gameGUID), 2)
+                : known
+                  ? await nextOnCourt(known)
+                  : await attempt(() => startGame(spec.gameId, spec.gameGUID), 2);
+            if (game) {
+              games.current.set(key, game);
+              readAt.current.set(key, Date.now());
+            } else {
+              games.current.delete(key);
+            }
+            stamp(key, game);
             next.push({ id: key, label: `Game ${spec.gameId}`, game, problem: null, loading: false });
           } catch (failure) {
             next.push({
@@ -208,13 +273,24 @@ export default function Display() {
       } else {
         for (const court of courtList) {
           const key = `c${court}`;
-          const known = games.current.get(key);
-          if (known && fresh(key)) {
+          const known = games.current.get(key) ?? null;
+          // A game whose scores were approved keeps the tile for a few
+          // minutes, then the court's next game moves in by itself.
+          if (holding(key, known)) {
+            next.push({ id: key, label: `Court ${court}`, game: known, problem: null, loading: false });
+            continue;
+          }
+          if (known && !known.approved && fresh(key)) {
             next.push({ id: key, label: `Court ${court}`, game: known, problem: null, loading: false });
             continue;
           }
           try {
-            const game = await currentGame(classId, court);
+            // Only the game in front of the court is re-read while it is being
+            // scored; the rest of the draw is walked when it is signed off.
+            const game =
+              known && !known.approved
+                ? await attempt(() => startGame(known.gameId, known.gameGUID), 2)
+                : await currentGame(classId, court, known?.game ?? 0);
             if (game) {
               games.current.set(key, game);
               readAt.current.set(key, Date.now());
@@ -223,6 +299,7 @@ export default function Display() {
               // instead of holding on to the game that just finished.
               games.current.delete(key);
             }
+            stamp(key, game);
             next.push({ id: key, label: `Court ${court}`, game, problem: null, loading: false });
           } catch (failure) {
             next.push({
@@ -292,6 +369,7 @@ export default function Display() {
     if (!configured || !valid) return;
     games.current.clear();
     readAt.current.clear();
+    approvedAt.current.clear();
     const controller = new AbortController();
     let stopped = false;
     let timer: ReturnType<typeof setTimeout> | undefined;

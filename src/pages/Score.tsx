@@ -306,6 +306,7 @@ function GamePanel({
         if (!cancelled) setError(message(failure));
       })
       .finally(() => {
+        restorePending.current = false;
         if (!cancelled) setLoading(false);
       });
     return () => {
@@ -315,34 +316,56 @@ function GamePanel({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // The slot remembers the game this panel has loaded, and the guid goes with
+  // that game only: a guid left over from the last one would be sent with the
+  // next game's id and the restore would fail. A guid still being restored is
+  // kept until this panel's own read answers, so the save below cannot wipe a
+  // restore that is in flight.
+  const restorePending = useRef(Boolean(memory.current.gameGUID));
+
   useEffect(() => {
+    // The game that is loaded is the one this panel remembers — not whatever the
+    // picker happens to be showing — so a trip to another screen and back lands
+    // on it.
+    if (pair) {
+      saveSlot(index, { classId, court, gameId: pair.gameId, gameGUID: pair.gameGUID });
+      return;
+    }
+    // Nothing loaded: a restore still in flight keeps the guid it is reading,
+    // and a panel that was closed forgets its game along with it.
     const previous = readSlots()[index] ?? EMPTY_SLOT;
     saveSlot(index, {
       classId,
       court,
       gameId,
-      gameGUID: pair?.gameGUID ?? previous.gameGUID,
+      gameGUID:
+        restorePending.current && previous.gameId === gameId ? previous.gameGUID : null,
     });
-  }, [index, classId, court, gameId, pair?.gameGUID]);
+  }, [index, classId, court, gameId, pair?.gameId, pair?.gameGUID]);
 
   useEffect(() => {
     if (classes.length === 0) return;
-    setClassId((current) => current ?? classes[0].eventClassId);
+    // A remembered class that this event no longer has falls back to the first.
+    setClassId((current) =>
+      current !== null && classes.some((entry) => entry.eventClassId === current)
+        ? current
+        : classes[0].eventClassId,
+    );
   }, [classes]);
 
   useEffect(() => {
     if (classId === null) return;
     let cancelled = false;
-    setCourts([]);
-    setCourt(null);
-    setDraw([]);
-    setGameId(null);
     setListError(null);
     classCourts(classId)
       .then((list) => {
         if (cancelled) return;
         setCourts(list);
-        setCourt(list[0] ?? null);
+        // Coming back to this screen keeps the court the panel had; changing
+        // class moves to the first court of the new one.
+        setCourt((current) =>
+          current !== null && list.includes(current) ? current : (list[0] ?? null),
+        );
       })
       .catch((failure) => {
         if (!cancelled) setListError(`Courts: ${message(failure)}`);
@@ -355,14 +378,18 @@ function GamePanel({
   useEffect(() => {
     if (classId === null || court === null) return;
     let cancelled = false;
-    setDraw([]);
-    setGameId(null);
     setListError(null);
     courtGames(classId, court)
       .then((list) => {
         if (cancelled) return;
         setDraw(list);
-        setGameId(list[0]?.gameId ?? null);
+        // The game the panel had stays picked when this court still has it, so
+        // a trip to another screen and back lands on the same game.
+        setGameId((current) =>
+          current !== null && list.some((entry) => entry.gameId === current)
+            ? current
+            : (list[0]?.gameId ?? null),
+        );
       })
       .catch((failure) => {
         if (!cancelled) setListError(`Games: ${message(failure)}`);
@@ -497,6 +524,8 @@ function GamePanel({
   };
 
   const close = () => {
+    // Closing the panel forgets the game as well, guid and all.
+    restorePending.current = false;
     setPair(null);
     setTarget(null);
     setHint(null);
@@ -772,7 +801,14 @@ function GamePanel({
               value: String(entry.eventClassId),
               label: `${entry.classCode} — ${entry.classDescription}`,
             }))}
-            onPick={(value) => setClassId(Number(value))}
+            onPick={(value) => {
+              setClassId(Number(value));
+              // Another class means another court list and another draw.
+              setCourt(null);
+              setCourts([]);
+              setDraw([]);
+              setGameId(null);
+            }}
           />
 
           <Picker
@@ -784,7 +820,10 @@ function GamePanel({
               value: String(entry),
               label: `Court ${entry}`,
             }))}
-            onPick={(value) => setCourt(Number(value))}
+            onPick={(value) => {
+              setCourt(Number(value));
+              setGameId(null);
+            }}
           />
 
           <Picker

@@ -184,9 +184,10 @@ export default function Help() {
           <h3>4. Screen options worth setting once</h3>
           <ul>
             <li>
-              <strong>Mode</strong> — 1 faces the laptop, 2 faces away (upside down,
-              for a screen read from the far side), 3 is back-to-back stacked, 4 is
-              back-to-back side by side. Set it to how the board hangs.
+              <strong>Mode</strong> — 1 faces the laptop, 2 faces away (the same board
+              the right way up, for a screen standing on the far side of the desk), 3
+              is back-to-back stacked, 4 is back-to-back side by side. Set it to how
+              the board hangs.
             </li>
             <li>
               <strong>Games Being Scored</strong> — three or four keep the same panel
