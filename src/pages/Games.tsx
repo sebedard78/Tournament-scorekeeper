@@ -4,7 +4,7 @@ import type { EventClass, GamePair } from "../lib/eshoe";
 import { activeGame, courtSeats, loadDraw, loadPairs, type GameEntry } from "../lib/games";
 import { NextUpBoard } from "../components/NextUp";
 import { PIN_PATTERN, pinMatches } from "../lib/lock";
-import { isConfigured, loadSettings } from "../lib/settings";
+import { BOARD_DISPLAY_ENABLED, isConfigured, loadSettings } from "../lib/settings";
 
 const message = (failure: unknown) =>
   failure instanceof Error ? failure.message : String(failure);
@@ -361,7 +361,11 @@ export default function Games() {
 
       <div className={view === "next" ? "games-body games-body-board" : "games-body"}>
         {view === "next" ? (
-          <NextUpBoard seats={seats} loading={loading} onPopOut={popOut} />
+          <NextUpBoard
+            seats={seats}
+            loading={loading}
+            onPopOut={BOARD_DISPLAY_ENABLED ? popOut : undefined}
+          />
         ) : view === "classes" ? (
           classes.length === 0 ? (
             <p className="games-empty">

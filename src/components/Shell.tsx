@@ -1,9 +1,9 @@
 import { NavLink, useLocation } from "react-router-dom";
-import { loadSettings, isConfigured } from "../lib/settings";
+import { BOARD_DISPLAY_ENABLED, loadSettings, isConfigured } from "../lib/settings";
 
 const LINKS = [
   { to: "/score", label: "Score Entry" },
-  { to: "/display", label: "Scoreboard" },
+  ...(BOARD_DISPLAY_ENABLED ? [{ to: "/display", label: "Scoreboard" }] : []),
   { to: "/leaderboard", label: "Leaderboard" },
   { to: "/games", label: "Games" },
   { to: "/practice", label: "Practice" },
@@ -15,7 +15,8 @@ export function Shell({ children }: { children: React.ReactNode }) {
   // The scoreboard and the next-up board are wall displays: they get the whole
   // screen, with no app bar above them, and their own bar for popping out and
   // getting back.
-  const board = pathname === "/display" || pathname === "/games/next";
+  const board =
+    BOARD_DISPLAY_ENABLED && (pathname === "/display" || pathname === "/games/next");
 
   return (
     <div className="app">

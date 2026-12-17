@@ -1,6 +1,6 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter, Link, Route, Routes } from "react-router-dom";
 import { Shell } from "./components/Shell";
 import Setup from "./pages/Setup";
 import Score from "./pages/Score";
@@ -12,6 +12,7 @@ import Practice from "./pages/Practice";
 import Share from "./pages/Share";
 import Help from "./pages/Help";
 import { applyLinkFromAddress } from "./lib/share";
+import { BOARD_DISPLAY_ENABLED } from "./lib/settings";
 import "./styles.css";
 
 // The offline shell. Scores always come live from eShoe; this only keeps the
@@ -29,6 +30,18 @@ if (import.meta.env.PROD && "serviceWorker" in navigator) {
 // the address bar so the token is not left in the history.
 applyLinkFromAddress();
 
+/** Shown in place of a wall board while board display is off. */
+function BoardOff() {
+  return (
+    <div className="notice">
+      <p>The board display is off for now.</p>
+      <Link className="button" to="/score">
+        Score Entry
+      </Link>
+    </div>
+  );
+}
+
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <BrowserRouter>
@@ -38,8 +51,14 @@ createRoot(document.getElementById("root")!).render(
           <Route path="/score" element={<Score />} />
           <Route path="/leaderboard" element={<Leaderboard />} />
           <Route path="/games" element={<Games />} />
-          <Route path="/games/next" element={<NextUp />} />
-          <Route path="/display" element={<Display />} />
+          <Route
+            path="/games/next"
+            element={BOARD_DISPLAY_ENABLED ? <NextUp /> : <BoardOff />}
+          />
+          <Route
+            path="/display"
+            element={BOARD_DISPLAY_ENABLED ? <Display /> : <BoardOff />}
+          />
           <Route path="/practice" element={<Practice />} />
           <Route path="/qr" element={<Share />} />
           <Route path="/help" element={<Help />} />

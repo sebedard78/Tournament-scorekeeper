@@ -272,10 +272,10 @@ export default function Help() {
           <h4>Two devices on the same game</h4>
           <p>
             Both stay current. A panel re-reads its game every{" "}
-            <strong>5 seconds</strong>, and immediately when you come back to the
-            screen after the phone has been asleep. You never reload to see the other
-            scorekeeper's call. It is also how two players share a court with no
-            scorekeeper.
+            <strong>45 seconds</strong> while the screen is in front, and immediately
+            when you come back to the screen after the phone has been asleep or the
+            tab was hidden. You never reload to see the other scorekeeper's call.
+            It is also how two players share a court with no scorekeeper.
           </p>
 
           <h4>Fixing a wrong call</h4>
@@ -334,10 +334,11 @@ export default function Help() {
 
           <h3>7. The wall scoreboard</h3>
           <p>
-            Press <span className="help-key">Scoreboard</span> on a panel, or the{" "}
-            <Link to="/display">Scoreboard</Link> tab: the games loaded on Score
-            Entry, both names (team names in doubles), the scores big, and the court
-            / shoes / ringers line beneath them.
+            The wall scoreboard is off for now. When it is on, press{" "}
+            <span className="help-key">Scoreboard</span> on a panel, or the{" "}
+            <strong>Scoreboard</strong> tab: the games loaded on Score Entry, both
+            names (team names in doubles), the scores big, and the court / shoes /
+            ringers line beneath them.
           </p>
           <ul>
             <li>
@@ -346,7 +347,7 @@ export default function Help() {
               <strong>Pitches first</strong> on Score Entry. An ordinary game is
               left plain.
             </li>
-            <li>It refreshes itself every 5 seconds.</li>
+            <li>It refreshes itself every 45 seconds while the screen is in front.</li>
             <li>It only reads — leaving it on a TV all day cannot change a score.</li>
             <li>
               <span className="help-key">Pop Out</span> gives it its own window for a
@@ -363,7 +364,8 @@ export default function Help() {
           <p>
             <Link to="/leaderboard">Leaderboard</Link>: standings for each class —
             place, player or team, state, won, lost, ringer % — with your sponsor logo
-            under the heading. It refreshes every minute. “No standings have been
+            under the heading. It refreshes every 45 seconds while the screen is in
+            front. “No standings have been
             posted” means eShoe has nothing for the event yet: no approved games, or
             the results are not posted there.
           </p>
@@ -380,7 +382,7 @@ export default function Help() {
               Score; <span className="help-key">Approve</span> each game when it is
               over.
             </li>
-            <li>Scoreboard on the wall, leaderboard near the desk.</li>
+            <li>Leaderboard near the desk.</li>
             <li>
               Next game: choose it in the <strong>Game</strong> picker and press{" "}
               <span className="help-key">Load</span>.
@@ -459,13 +461,11 @@ export default function Help() {
           <h3>Following your game</h3>
           <ul>
             <li>
-              <strong>Scoreboard</strong> — the games being scored right now: both
-              names, the score, the court, and how many shoes and ringers each side
-              has. It updates itself every 5 seconds; there is nothing to refresh.
+              <strong>Scoreboard</strong> — off for now.
             </li>
             <li>
               <strong>Leaderboard</strong> — your class: place, won, lost and ringer
-              percentage, refreshed every minute.
+              percentage, refreshed every 45 seconds.
             </li>
           </ul>
           <p>
@@ -504,7 +504,7 @@ export default function Help() {
             </li>
             <li>
               A device each? You score your own calls and your opponent scores
-              theirs: every panel re-reads the game every 5 seconds, so the two
+              theirs: every panel re-reads the game every 45 seconds, so the two
               sheets stay together without either of you reloading.
             </li>
             <li>
@@ -588,7 +588,7 @@ export default function Help() {
               <tr>
                 <td>Can two people score the same game?</td>
                 <td>
-                  Yes. Both panels re-read the game every 5 seconds. Agree between
+                  Yes. Both panels re-read the game every 45 seconds. Agree between
                   you who approves it.
                 </td>
               </tr>

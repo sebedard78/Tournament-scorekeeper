@@ -27,6 +27,7 @@ import {
   type Side,
 } from "../lib/firstPitch";
 import {
+  BOARD_DISPLAY_ENABLED,
   RULE_29_POINTS,
   endRule,
   isConfigured,
@@ -41,11 +42,12 @@ const message = (failure: unknown) =>
  * How often a loaded game is re-read.
  *
  * Two scorekeepers can work the same game from different devices, and eShoe
- * never pushes: without this each panel sat one call behind until its own next
- * score was sent. Short enough that the other device's call is on screen while
- * the inning is still being scored.
+ * never pushes, so the panel reads the game again on a timer. Long on purpose:
+ * every re-read costs a call through the eShoe proxy, and a tournament day has
+ * many devices on the same page. A hidden tab does not re-read at all; it
+ * reads straight away when it comes back to the front.
  */
-const REFRESH_MS = 5_000;
+const REFRESH_MS = 45_000;
 
 /** eShoe's ringer percentage: ringers pitched over shoes pitched. */
 const ringPercent = (ringers: number, shoes: number) =>
@@ -450,6 +452,12 @@ function GamePanel({
     let timer: ReturnType<typeof setTimeout> | undefined;
     const controller = new AbortController();
 
+    const schedule = () => {
+      if (stopped || document.visibilityState !== "visible") return;
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(tick, REFRESH_MS);
+    };
+
     const tick = async () => {
       if (running || stopped) return;
       running = true;
@@ -465,22 +473,26 @@ function GamePanel({
             : game,
         );
       } catch {
-        // Not worth a message — the next read is a few seconds away.
+        // Not worth a message — the next read is 45 seconds away.
       } finally {
         running = false;
-        if (!stopped) timer = setTimeout(tick, REFRESH_MS);
+        schedule();
       }
     };
 
-    // A phone that was asleep while the other device scored comes back current.
+    // A hidden tab or a phone that was asleep does not poll: every read is a
+    // proxy call. Coming back to the screen reads straight away.
     const onVisible = () => {
-      if (stopped || document.visibilityState !== "visible") return;
-      if (timer) clearTimeout(timer);
-      void tick();
+      if (stopped) return;
+      if (timer) {
+        clearTimeout(timer);
+        timer = undefined;
+      }
+      if (document.visibilityState === "visible") void tick();
     };
 
     document.addEventListener("visibilitychange", onVisible);
-    timer = setTimeout(tick, REFRESH_MS);
+    schedule();
 
     return () => {
       stopped = true;
@@ -1039,10 +1051,12 @@ function GamePanel({
               <span className="label-short">Print</span>
             </button>
 
-            <Link className="button" to={boardHref}>
-              <span className="label-long">Show On Scoreboard</span>
-              <span className="label-short">Scoreboard</span>
-            </Link>
+            {BOARD_DISPLAY_ENABLED ? (
+              <Link className="button" to={boardHref}>
+                <span className="label-long">Show On Scoreboard</span>
+                <span className="label-short">Scoreboard</span>
+              </Link>
+            ) : null}
           </div>
 
           {/* Only on paper: tells the printed sheet which game it is. */}

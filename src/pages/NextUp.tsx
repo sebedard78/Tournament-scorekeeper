@@ -9,8 +9,8 @@ import {
 } from "../lib/games";
 import { isConfigured, loadSettings } from "../lib/settings";
 
-/** A board left standing on a wall keeps itself current without a keypress. */
-const POLL_MS = 10_000;
+/** How often the board re-reads, while it is in front. Long: each read is a proxy call. */
+const POLL_MS = 45_000;
 
 /** The draw itself changes only when the director changes it. */
 const DRAW_MS = 300_000;
@@ -38,11 +38,20 @@ export default function NextUp() {
     if (!configured) return undefined;
     const controller = new AbortController();
     let stopped = false;
+    let running = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
     let deck: CourtSeat[] | null = null;
     let drawAt = 0;
 
+    const schedule = () => {
+      if (stopped || document.visibilityState !== "visible") return;
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(() => void tick(), POLL_MS);
+    };
+
     const tick = async () => {
+      if (stopped || running) return;
+      running = true;
       try {
         if (!deck || Date.now() - drawAt > DRAW_MS) {
           const draw = await loadDraw(eventId, controller.signal);
@@ -62,16 +71,30 @@ export default function NextUp() {
         setLoading(false);
         setError(message(failure));
       } finally {
-        if (!stopped) timer = setTimeout(() => void tick(), POLL_MS);
+        running = false;
+        schedule();
       }
     };
 
-    void tick();
+    // A hidden tab or a sleeping screen does not poll: every read is a proxy
+    // call. The board reads again as soon as it is back in front.
+    const onVisible = () => {
+      if (stopped) return;
+      if (timer) {
+        clearTimeout(timer);
+        timer = undefined;
+      }
+      if (document.visibilityState === "visible") void tick();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+
+    if (document.visibilityState === "visible") void tick();
 
     return () => {
       stopped = true;
       controller.abort();
       if (timer) clearTimeout(timer);
+      document.removeEventListener("visibilitychange", onVisible);
     };
   }, [configured, eventId]);
 

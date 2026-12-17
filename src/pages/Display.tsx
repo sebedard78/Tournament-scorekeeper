@@ -34,10 +34,8 @@ import { FitCell } from "../components/FitCell";
 import { loadedGames } from "../lib/slots";
 import { isConfigured, loadSettings } from "../lib/settings";
 
-const POLL_MS = 5_000;
-
-/** How old a tile's game may be before the board reads it again. */
-const GAME_TTL_MS = 4_000;
+/** How often the board re-reads, while it is in front. Long: each read is a proxy call. */
+const POLL_MS = 45_000;
 
 /**
  * How long a game whose scores were approved keeps the board.
@@ -197,16 +195,16 @@ export default function Display() {
     };
   }, [configured, settings.eventId]);
 
-  // Games are held across polls so a failed read cannot blank the board, but
-  // each one is re-read as it ages: the frames move while another device
-  // scores, and an approved game hands its court to the next one.
+  // Games are held across polls so a failed read cannot blank the board. A
+  // game being scored is not read from the API again each poll: the public
+  // live page carries its shoes, ringers and points, so a poll is one live-page
+  // read per class instead of a tile read plus a live-page read. The tile is
+  // read again only when the live page no longer lists the game, or when the
+  // tile has no game yet.
   const games = useRef(new Map<string, GamePair>());
-  const readAt = useRef(new Map<string, number>());
   // When each tile's game was first seen approved, so the board knows how long
   // the final score has been up.
   const approvedAt = useRef(new Map<string, number>());
-  const fresh = (key: string) =>
-    Date.now() - (readAt.current.get(key) ?? 0) < GAME_TTL_MS;
   /** Note a game's approval the moment it is seen, and forget it otherwise. */
   const stamp = (key: string, game: GamePair | null) => {
     if (game?.approved) {
@@ -226,6 +224,8 @@ export default function Display() {
   const refresh = useCallback(
     async (signal: AbortSignal) => {
       const next: Tile[] = [];
+      // Tiles whose game is on the board but may have left the live page.
+      const checkLater = new Set<string>();
 
       if (mode === "games") {
         for (const spec of specs) {
@@ -237,23 +237,21 @@ export default function Display() {
             next.push({ id: key, label: `Game ${spec.gameId}`, game: known, problem: null, loading: false });
             continue;
           }
-          if (known && !known.approved && fresh(key)) {
+          if (known && !known.approved) {
+            // The live page is read below and carries the current numbers. If
+            // it still lists this game, no API read is needed for the tile.
+            checkLater.add(key);
             next.push({ id: key, label: `Game ${spec.gameId}`, game: known, problem: null, loading: false });
             continue;
           }
           try {
-            // The game on the board is re-read on its own while it is being
-            // scored — it is the only one whose numbers can move. Once it is
-            // signed off, the court's next game takes the tile.
-            const game =
-              known && !known.approved
-                ? await attempt(() => startGame(known.gameId, known.gameGUID), 2)
-                : known
-                  ? await nextOnCourt(known)
-                  : await attempt(() => startGame(spec.gameId, spec.gameGUID), 2);
+            // A finished game hands the tile to the court's next game; a tile
+            // with no game yet reads it once to get the names and the GUID.
+            const game = known
+              ? await nextOnCourt(known)
+              : await attempt(() => startGame(spec.gameId, spec.gameGUID), 2);
             if (game) {
               games.current.set(key, game);
-              readAt.current.set(key, Date.now());
             } else {
               games.current.delete(key);
             }
@@ -280,20 +278,17 @@ export default function Display() {
             next.push({ id: key, label: `Court ${court}`, game: known, problem: null, loading: false });
             continue;
           }
-          if (known && !known.approved && fresh(key)) {
+          if (known && !known.approved) {
+            checkLater.add(key);
             next.push({ id: key, label: `Court ${court}`, game: known, problem: null, loading: false });
             continue;
           }
           try {
-            // Only the game in front of the court is re-read while it is being
-            // scored; the rest of the draw is walked when it is signed off.
-            const game =
-              known && !known.approved
-                ? await attempt(() => startGame(known.gameId, known.gameGUID), 2)
-                : await currentGame(classId, court, known?.game ?? 0);
+            // Only the game in front of the court is read; the rest of the
+            // draw is walked when it is signed off.
+            const game = await currentGame(classId, court, known?.game ?? 0);
             if (game) {
               games.current.set(key, game);
-              readAt.current.set(key, Date.now());
             } else {
               // Nothing left to score on this court, so the board says so
               // instead of holding on to the game that just finished.
@@ -316,6 +311,7 @@ export default function Display() {
       if (signal.aborted) return;
 
       const rows = new Map<number, LiveRow[]>();
+      const readOk = new Set<number>();
       const classIds = new Set<number>();
       for (const entry of next) {
         if (entry.game) classIds.add(entry.game.eventClassId);
@@ -326,8 +322,32 @@ export default function Display() {
       for (const id of classIds) {
         try {
           rows.set(id, await fetchLiveRows(settings.eventId.trim(), id, signal));
+          readOk.add(id);
         } catch {
           rows.set(id, []);
+        }
+      }
+
+      if (signal.aborted) return;
+
+      // A game that has left the live page has finished or moved on: read it
+      // once from the API to learn whether it was approved and what follows.
+      for (const key of checkLater) {
+        const entry = next.find((tile) => tile.id === key);
+        const known = entry?.game;
+        if (!entry || !known) continue;
+        if (!readOk.has(known.eventClassId)) continue;
+        const onLive = (rows.get(known.eventClassId) ?? []).some(
+          (row) => row.court === Number(known.court) && row.game === known.game,
+        );
+        if (onLive) continue;
+        try {
+          const game = await attempt(() => startGame(known.gameId, known.gameGUID), 2);
+          games.current.set(key, game);
+          stamp(key, game);
+          entry.game = game;
+        } catch {
+          // A failed read keeps the last good game on the board.
         }
       }
 
@@ -368,10 +388,10 @@ export default function Display() {
   useEffect(() => {
     if (!configured || !valid) return;
     games.current.clear();
-    readAt.current.clear();
     approvedAt.current.clear();
     const controller = new AbortController();
     let stopped = false;
+    let running = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
 
     // Show the boards straight away rather than an empty screen.
@@ -385,21 +405,43 @@ export default function Display() {
       ).map((entry) => ({ ...entry, game: null, problem: null, loading: true })),
     );
 
+    const schedule = () => {
+      if (stopped || document.visibilityState !== "visible") return;
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(tick, POLL_MS);
+    };
+
     const tick = async () => {
+      if (stopped || running) return;
+      running = true;
       try {
         await refresh(controller.signal);
       } catch (failure) {
         if (!stopped) setError(message(failure));
       } finally {
-        if (!stopped) timer = setTimeout(tick, POLL_MS);
+        running = false;
+        schedule();
       }
     };
 
-    void tick();
+    // A hidden tab or a sleeping screen does not poll: every read is a proxy
+    // call. The board reads again as soon as it is back in front.
+    const onVisible = () => {
+      if (stopped) return;
+      if (timer) {
+        clearTimeout(timer);
+        timer = undefined;
+      }
+      if (document.visibilityState === "visible") void tick();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+
+    if (document.visibilityState === "visible") void tick();
     return () => {
       stopped = true;
       controller.abort();
       if (timer) clearTimeout(timer);
+      document.removeEventListener("visibilitychange", onVisible);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [configured, valid, mode, gameKey, classId, courtsKey, refresh, settings.eventId]);

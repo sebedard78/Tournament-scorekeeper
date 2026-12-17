@@ -4,7 +4,8 @@ import { leaderBoard } from "../lib/eshoe";
 import { parseLeaderBoard, type LeaderClass } from "../lib/leaderboard";
 import { isConfigured, loadSettings } from "../lib/settings";
 
-const REFRESH_MS = 60_000;
+/** Long on purpose: every read is a call through the eShoe proxy. */
+const REFRESH_MS = 45_000;
 
 const message = (failure: unknown) =>
   failure instanceof Error ? failure.message : String(failure);
@@ -22,10 +23,19 @@ export default function Leaderboard() {
   useEffect(() => {
     if (!configured) return;
     let stopped = false;
+    let running = false;
     let timer: ReturnType<typeof setTimeout> | undefined;
     const controller = new AbortController();
 
+    const schedule = () => {
+      if (stopped || document.visibilityState !== "visible") return;
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(tick, REFRESH_MS);
+    };
+
     const tick = async () => {
+      if (stopped || running) return;
+      running = true;
       setLoading(true);
       try {
         const html = await leaderBoard(settings.eventId.trim(), controller.signal);
@@ -36,18 +46,32 @@ export default function Leaderboard() {
       } catch (failure) {
         if (!stopped) setError(message(failure));
       } finally {
+        running = false;
         if (!stopped) {
           setLoading(false);
-          timer = setTimeout(tick, REFRESH_MS);
+          schedule();
         }
       }
     };
 
-    void tick();
+    // A hidden tab or a sleeping phone does not re-read: every read is a proxy
+    // call. The page reads again as soon as it is back in front.
+    const onVisible = () => {
+      if (stopped) return;
+      if (timer) {
+        clearTimeout(timer);
+        timer = undefined;
+      }
+      if (document.visibilityState === "visible") void tick();
+    };
+    document.addEventListener("visibilitychange", onVisible);
+
+    if (document.visibilityState === "visible") void tick();
     return () => {
       stopped = true;
       controller.abort();
       if (timer) clearTimeout(timer);
+      document.removeEventListener("visibilitychange", onVisible);
     };
   }, [configured, settings.eventId]);
 

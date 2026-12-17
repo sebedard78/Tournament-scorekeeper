@@ -63,6 +63,13 @@ export const DEFAULT_CLASS_RULE: ClassRule = {
 
 const KEY = "ringer.setup.v1";
 
+/**
+ * The wall boards (Scoreboard and Next-up board) are off for now: each one
+ * left open costs eShoe proxy calls on a timer. Set this to true to bring
+ * them back.
+ */
+export const BOARD_DISPLAY_ENABLED = false;
+
 export const DEFAULT_SETTINGS: RingerSettings = {
   eventId: "",
   token: "",
