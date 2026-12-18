@@ -119,7 +119,6 @@ export default function NextUp() {
       seats={seats}
       loading={loading}
       error={error}
-      link
       onPopOut={window.opener ? undefined : popOut}
     />
   );

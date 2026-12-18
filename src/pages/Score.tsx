@@ -38,18 +38,6 @@ import {
 const message = (failure: unknown) =>
   failure instanceof Error ? failure.message : String(failure);
 
-/**
- * How often a loaded game is re-read.
- *
- * Two scorekeepers can work the same game from different devices, and eShoe
- * never pushes, so the panel reads the game again on a timer. Long on purpose:
- * every re-read costs a call through the eShoe proxy, and a tournament day has
- * many devices on the same page. An approved game is not re-read again; the
- * panel waits for the next game to load. A hidden tab does not re-read at
- * all; it reads straight away when it comes back to the front.
- */
-const REFRESH_MS = 90_000;
-
 /** eShoe's ringer percentage: ringers pitched over shoes pitched. */
 const ringPercent = (ringers: number, shoes: number) =>
   shoes > 0 ? `${((ringers / shoes) * 100).toFixed(1)}%` : "—";
@@ -266,10 +254,6 @@ function GamePanel({
   const [confirmApprove, setConfirmApprove] = useState(false);
   const [hint, setHint] = useState<string | null>(null);
 
-  // Counts this panel's own writes, so a read that started before one of them
-  // cannot put the older game back on screen when it lands.
-  const wrote = useRef(0);
-
   // Count-all lets both players score in every inning and has no dead ringers,
   // so only the six calls that describe a real score apply. Cancellation keeps
   // all ten, the four "dead" calls included.
@@ -424,7 +408,6 @@ function GamePanel({
 
   const submit = async (call: (game: GamePair) => Promise<GamePair>) => {
     if (!pair) return false;
-    wrote.current += 1;
     setBusy(true);
     setError(null);
     try {
@@ -438,71 +421,9 @@ function GamePanel({
     }
   };
 
-  // A game loaded on this panel is re-read on a timer, because another device
-  // may be scoring the same game and eShoe has no way to say so. The read is
-  // silent: a failure leaves the scoresheet as it stands and the next one
-  // catches up, and it never runs while a call of our own is in flight.
-  const pollGameId = pair?.gameId ?? null;
-  const pollGUID = pair?.gameGUID ?? "";
-  const pollApproved = pair?.approved === true;
-
-  useEffect(() => {
-    if (pollGameId === null || !pollGUID || pollApproved || busy || loading) return;
-
-    let stopped = false;
-    let running = false;
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const controller = new AbortController();
-
-    const schedule = () => {
-      if (stopped || document.visibilityState !== "visible") return;
-      if (timer) clearTimeout(timer);
-      timer = setTimeout(tick, REFRESH_MS);
-    };
-
-    const tick = async () => {
-      if (running || stopped) return;
-      running = true;
-      const seq = wrote.current;
-      try {
-        const game = await startGame(pollGameId, pollGUID, controller.signal);
-        if (stopped || wrote.current !== seq) return;
-        // Frames can arrive empty from a hiccup; an empty answer is not a
-        // reason to blank a scoresheet that has calls on it.
-        setPair((current) =>
-          current && !game.frames && current.frames?.length
-            ? { ...game, frames: current.frames }
-            : game,
-        );
-      } catch {
-        // Not worth a message — the next read is 90 seconds away.
-      } finally {
-        running = false;
-        schedule();
-      }
-    };
-
-    // A hidden tab or a phone that was asleep does not poll: every read is a
-    // proxy call. Coming back to the screen reads straight away.
-    const onVisible = () => {
-      if (stopped) return;
-      if (timer) {
-        clearTimeout(timer);
-        timer = undefined;
-      }
-      if (document.visibilityState === "visible") void tick();
-    };
-
-    document.addEventListener("visibilitychange", onVisible);
-    schedule();
-
-    return () => {
-      stopped = true;
-      controller.abort();
-      if (timer) clearTimeout(timer);
-      document.removeEventListener("visibilitychange", onVisible);
-    };
-  }, [pollGameId, pollGUID, pollApproved, busy, loading]);
+  // A loaded game is read once, when it is loaded or restored. Nothing re-reads
+  // it on a timer: each read costs an eShoe call, so another device's calls
+  // appear only when the scorekeeper presses Reload Game.
 
   const press = async (calledScore: number) => {
     if (!pair || !target || busy || pair.approved || gameOverRef.current) return;
@@ -524,7 +445,6 @@ function GamePanel({
       return;
     }
     setConfirmApprove(false);
-    wrote.current += 1;
     setBusy(true);
     setError(null);
     try {

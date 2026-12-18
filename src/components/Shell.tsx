@@ -10,7 +10,6 @@ const LINKS = [
   { to: "/score", label: "Score Entry" },
   ...(BOARD_DISPLAY_ENABLED ? [{ to: "/display", label: "Scoreboard" }] : []),
   ...(LEADERBOARD_ENABLED ? [{ to: "/leaderboard", label: "Leaderboard" }] : []),
-  { to: "/games", label: "Games" },
   { to: "/practice", label: "Practice" },
 ];
 

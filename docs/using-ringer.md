@@ -85,7 +85,7 @@ The ten calls are No Score, 1 Point, 2 Points, 1 Ringer 3, 1 Ringer 4, 2 Ringers
 
 ### Two devices on the same game
 
-Both stay current. A panel re-reads its game every 90 seconds, and immediately when you come back to the screen after the phone has been asleep. Re-reads stop once the game is approved. You never need to reload to see the other scorekeeper's call. It is also how two players share a court with no scorekeeper.
+A panel reads its game once when you press **Load**, and once when you come back to the screen with a game still open. It does not read again while you score, to save eShoe calls. If another device is scoring the same game, press **Reload Game** to see its calls. Agree who approves the game.
 
 ### Fixing a wrong call
 
@@ -115,6 +115,8 @@ Press **Scoreboard** on a panel, or the **Scoreboard** tab. It shows the games l
 ## 8. The leaderboard
 
 **Leaderboard** tab: standings for each class — place, player or team, state, won, lost, ringer % — with your sponsor logo under the heading. It reads eShoe when you open it and when you come back to it.
+
+The classes sit side by side. The screen shows one, two or three classes across, as many as fit without squeezing the names. When the classes are taller than the screen, the board scrolls slowly on its own, like a marquee, so a TV needs no one to scroll it. If a name still does not fit, it shows as the first initial and last name (J. Rossi).
 
 When a game is approved, the scoring device sends a short ping and the leaderboard reads eShoe again about 2 seconds later. For the ping, sign in with Freebuff on the computer that shows the leaderboard. Without sign-in, reload the page or come back to it to see new standings.
 
@@ -165,7 +167,7 @@ Most courts cannot spare a scorekeeper, so the two players can keep the sheet be
 2. Open **Score Entry**, choose the **Class**, **Court** and **Game** you were put on, and press **Load**.
 3. Check the two names, and that **Pitches first** is you or your opponent. If the flip went the other way, press **Flip**.
 4. Tap your name, then tap the call you just pitched. The call buttons release after every call, so each score is a deliberate tap. One device on the table records both sides the same way.
-5. A device each? You score your own calls and your opponent scores theirs: every panel re-reads the game every 90 seconds, so the two sheets stay together without either of you reloading.
+5. A device each? You score your own calls and your opponent scores theirs. Each panel reads the game only when it loads, so press **Reload Game** now and then to see your opponent's calls.
 6. Pressed the wrong call? **Undo Last Score** for the last one; for an earlier one, tap your name, tap that row of the scoresheet, then the correct call.
 7. When the game is over, agree the count with your opponent, then press **Approve Game** and **Confirm Approve Game**. eShoe cannot un-approve a game, so never approve a sheet the two of you have not agreed.
 8. When the class's limit is reached the panel says **Game over** and the calls stop taking scores. If a call was wrong, ask for an **Undo** rather than entering it again.
@@ -192,7 +194,7 @@ The **Practice** tab is a full scoresheet with no tournament behind it. Nothing 
 
 **Does it work offline?** The app opens without a connection, but scores cannot be read or sent until the internet is back.
 
-**Can two people score the same game?** Yes. Both panels re-read the game every 90 seconds, so each scorekeeper sees the other's calls. Agree between you who approves it.
+**Can two people score the same game?** Yes. A panel reads the game when you load it. Press **Reload Game** to see the other device's calls. Agree between you who approves it.
 
 **Can a wrong score be undone after approval?** Not in eShoe. Correct it in eShoe's own admin pages, or ask the director before approving.
 

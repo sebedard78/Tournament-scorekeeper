@@ -223,13 +223,15 @@ export async function testConnection(
 
 /*
  * Lists — classes, the courts of a class, the draw on a court — change rarely,
- * while eShoe's edge fails requests at random. They are therefore cached for a
- * few seconds, de-duplicated in flight, and kept in `sessionStorage` so a
- * failed read can fall back to the last good copy. Without that fallback a
- * dropdown goes empty and the scorekeeper cannot change class, court or game.
+ * while eShoe's edge fails requests at random. They are therefore cached for
+ * five minutes, de-duplicated in flight, and kept in `sessionStorage` so a
+ * failed read can fall back to the last good copy. The long cache also saves a
+ * read each time the scorekeeper moves between Setup and Score. Without that
+ * fallback a dropdown goes empty and the scorekeeper cannot change class,
+ * court or game.
  */
 
-const LIST_TTL_MS = 30_000;
+const LIST_TTL_MS = 300_000;
 const listMemory = new Map<string, { at: number; value: unknown }>();
 const listInflight = new Map<string, Promise<unknown>>();
 

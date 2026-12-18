@@ -6,7 +6,6 @@ import Setup from "./pages/Setup";
 import Score from "./pages/Score";
 import Leaderboard from "./pages/Leaderboard";
 import Display from "./pages/Display";
-import Games from "./pages/Games";
 import NextUp from "./pages/NextUp";
 import Practice from "./pages/Practice";
 import Share from "./pages/Share";
@@ -65,7 +64,6 @@ createRoot(document.getElementById("root")!).render(
             path="/leaderboard"
             element={LEADERBOARD_ENABLED ? <Leaderboard /> : <LeaderboardOff />}
           />
-          <Route path="/games" element={<Games />} />
           <Route
             path="/games/next"
             element={BOARD_DISPLAY_ENABLED ? <NextUp /> : <BoardOff />}

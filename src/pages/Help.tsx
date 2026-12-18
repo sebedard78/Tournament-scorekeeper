@@ -270,12 +270,11 @@ export default function Help() {
 
           <h4>Two devices on the same game</h4>
           <p>
-            Both stay current. A panel re-reads its game every{" "}
-            <strong>90 seconds</strong> while the screen is in front, and immediately
-            when you come back to the screen after the phone has been asleep or the
-            tab was hidden. Re-reads stop once the game is approved. You never reload
-            to see the other scorekeeper's call. It is also how two players share a
-            court with no scorekeeper.
+            A panel reads its game once when you press <strong>Load</strong>, and once
+            when you come back to the screen with a game still open. It does not read
+            again while you score, to save eShoe calls. If another device is scoring
+            the same game, press <span className="help-key">Reload Game</span> to see
+            its calls. Agree who approves the game.
           </p>
 
           <h4>Fixing a wrong call</h4>
@@ -366,6 +365,13 @@ export default function Help() {
             class — place, player or team, state, won, lost, ringer % — with your
             sponsor logo under the heading. It reads eShoe when you open it and when
             you come back to it.
+          </p>
+          <p>
+            The classes sit side by side. The screen shows one, two or three classes
+            across, as many as fit without squeezing the names. When the classes are
+            taller than the screen, the board scrolls slowly on its own, like a
+            marquee, so a TV needs no one to scroll it. If a name still does not fit,
+            it shows as the first initial and last name (J. Rossi).
           </p>
           <p>
             When a game is approved, the scoring device sends a short ping and the
@@ -514,8 +520,9 @@ export default function Help() {
             </li>
             <li>
               A device each? You score your own calls and your opponent scores
-              theirs: every panel re-reads the game every 90 seconds, so the two
-              sheets stay together without either of you reloading.
+              theirs. Each panel reads the game only when it loads, so press{" "}
+              <span className="help-key">Reload Game</span> now and then to see your
+              opponent's calls.
             </li>
             <li>
               Pressed the wrong call?{" "}
@@ -598,8 +605,9 @@ export default function Help() {
               <tr>
                 <td>Can two people score the same game?</td>
                 <td>
-                  Yes. Both panels re-read the game every 90 seconds. Agree between
-                  you who approves it.
+                  Yes. A panel reads the game when you load it. Press{" "}
+                  <span className="help-key">Reload Game</span> to see the other
+                  device's calls. Agree between you who approves it.
                 </td>
               </tr>
               <tr>

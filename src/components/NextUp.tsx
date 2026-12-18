@@ -1,4 +1,3 @@
-import { Link } from "react-router-dom";
 import { seatGame, type CourtSeat } from "../lib/games";
 
 const average = (value: number) =>
@@ -11,23 +10,20 @@ const average = (value: number) =>
  * not been started yet — the one the players are waiting to hear. Played games
  * are behind it, so the board needs no scrolling and no order beyond the draw.
  *
- * The same board is drawn inside the Games screen and in its own window, so a
- * second screen can stand where the players can see it.
+ * The board runs in its own window, so a second screen can stand where the
+ * players can see it.
  */
 export function NextUpBoard({
   seats,
   loading = false,
   error = null,
   onPopOut,
-  link = false,
 }: {
   seats: CourtSeat[];
   loading?: boolean;
   error?: string | null;
   /** Opens the board in its own window; left off in a window already. */
   onPopOut?: () => void;
-  /** The Games screen is behind a PIN, so a wall board links back to it. */
-  link?: boolean;
 }) {
   const waiting = seats.filter((seat) => seatGame(seat) !== null).length;
 
@@ -48,11 +44,6 @@ export function NextUpBoard({
           <button type="button" className="display-pop" onClick={onPopOut}>
             Pop Out
           </button>
-        ) : null}
-        {link ? (
-          <Link className="display-link" to="/games">
-            Games
-          </Link>
         ) : null}
       </div>
 
