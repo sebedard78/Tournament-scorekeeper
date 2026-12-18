@@ -1,10 +1,15 @@
 import { NavLink, useLocation } from "react-router-dom";
-import { BOARD_DISPLAY_ENABLED, loadSettings, isConfigured } from "../lib/settings";
+import {
+  BOARD_DISPLAY_ENABLED,
+  LEADERBOARD_ENABLED,
+  loadSettings,
+  isConfigured,
+} from "../lib/settings";
 
 const LINKS = [
   { to: "/score", label: "Score Entry" },
   ...(BOARD_DISPLAY_ENABLED ? [{ to: "/display", label: "Scoreboard" }] : []),
-  { to: "/leaderboard", label: "Leaderboard" },
+  ...(LEADERBOARD_ENABLED ? [{ to: "/leaderboard", label: "Leaderboard" }] : []),
   { to: "/games", label: "Games" },
   { to: "/practice", label: "Practice" },
 ];
@@ -22,11 +27,11 @@ export function Shell({ children }: { children: React.ReactNode }) {
     <div className="app">
       {board ? null : (
         <header className="app-bar">
-          {/* The association's badge stands where the app name used to. */}
+          {/* The Tournament Scorekeeper logo stands where the app name used to. */}
           <img
             className="app-logo"
-            src="/nhpa-logo.png"
-            alt="National Horseshoe Pitchers Association"
+            src="/tournament-logo.png"
+            alt="Tournament Scorekeeper"
           />
           <span className="app-sub">eShoe scorekeeper</span>
 

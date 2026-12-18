@@ -6,9 +6,11 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
+    "build:worker": "bun build deploy/worker.js --outfile deploy/worker.bundle.js --target browser --format esm",
     "preview": "vite preview"
   },
   "dependencies": {
+    "@freebuff/auth": "^0.1.0",
     "jsqr": "^1.4.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",

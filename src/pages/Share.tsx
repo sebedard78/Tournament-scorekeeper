@@ -87,7 +87,7 @@ export default function Share() {
     <div className="qr-page">
       <section className="qr-card">
         <header className="qr-head">
-          <img className="qr-logo" src="/nhpa-logo.png" alt="" />
+          <img className="qr-logo" src="/tournament-logo.png" alt="" />
           <p className="qr-brand">Ringer · eShoe scorekeeper</p>
         </header>
 

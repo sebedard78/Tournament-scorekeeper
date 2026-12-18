@@ -491,7 +491,11 @@ export async function approveGame(
     "GameApprove/",
     {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: {
+        "Content-Type": "application/json",
+        // Read by the site Worker to ping the event's leaderboard after approval.
+        "X-Ringer-Event": String(pair.eventId),
+      },
       body: JSON.stringify({ gameId: pair.gameId }),
     },
     signal,

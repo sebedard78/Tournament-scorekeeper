@@ -70,6 +70,12 @@ const KEY = "ringer.setup.v1";
  */
 export const BOARD_DISPLAY_ENABLED = false;
 
+/**
+ * The leaderboard is on. It reads eShoe when it opens and at once after
+ * an approved game when live refresh is connected.
+ */
+export const LEADERBOARD_ENABLED = true;
+
 export const DEFAULT_SETTINGS: RingerSettings = {
   eventId: "",
   token: "",

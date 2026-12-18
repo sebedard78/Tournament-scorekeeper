@@ -301,10 +301,10 @@
   exist there.</p>
 
   <h3>Two devices on the same game</h3>
-  <p>Both stay current. A panel re-reads its game every <strong>5 seconds</strong>, and
-  immediately when you come back to the screen after the phone has been asleep. You never need
-  to reload to see the other scorekeeper's call. It is also how two players share a court with no
-  scorekeeper.</p>
+  <p>Both stay current. A panel re-reads its game every <strong>90 seconds</strong>, and
+  immediately when you come back to the screen after the phone has been asleep. Re-reads stop
+  once the game is approved. You never need to reload to see the other scorekeeper's call. It is
+  also how two players share a court with no scorekeeper.</p>
 
   <h3>Fixing a wrong call</h3>
   <ul>
@@ -344,7 +344,7 @@
             <li>In a handicap game, the name of whoever pitches first in the inning now being
         pitched is filled in amber — the same answer as <strong>Pitches first</strong> on Score Entry.
         An ordinary game is left plain.</li>
-      <li>It refreshes itself every 5 seconds.</li>
+      <li>It refreshes itself every 45 seconds.</li>
     <li>It only reads — leaving it running on a TV all day cannot change a score.</li>
     <li><span class="btn">Pop Out</span> gives it its own window for a second screen.</li>
     <li><em>Updated hh:mm:ss</em> is the last successful read; <em>Reconnecting</em> means eShoe is
@@ -353,9 +353,11 @@
 
   <h3>8. The leaderboard</h3>
   <p><strong>Leaderboard</strong> tab: standings for each class — place, player or team, state, won,
-  lost, ringer % — with your sponsor logo under the heading. It refreshes every minute.
-  “No standings have been posted” means eShoe has nothing for the event yet: no approved games, or
-  the results are not posted there.</p>
+  lost, ringer % — with your sponsor logo under the heading. It reads eShoe when you open it and when you come back to it.</p>
+  <p>When a game is approved, the scoring device sends a short ping and the leaderboard reads eShoe
+  again about 2 seconds later. For the ping, sign in with Freebuff on the computer that shows the
+  leaderboard. Without sign-in, reload the page or come back to it to see new standings. “No standings have been posted”
+  means eShoe has nothing for the event yet: no approved games, or the results are not posted there.</p>
 
   <h3>9. Order of operations on the day</h3>
   <ol>
@@ -363,7 +365,7 @@
     <li>Hand out devices; each one scans the code once.</li>
     <li>Per court: class, court, game, <span class="btn">Load</span>.</li>
     <li>Score; <span class="btn">Approve</span> each game when it is over.</li>
-    <li>Scoreboard on the wall, leaderboard on a screen near the desk.</li>
+    <li>Leaderboard on a screen near the desk; sign in with Freebuff there for live refresh after each approved game.</li>
     <li>Next game: choose it in the <strong>Game</strong> picker and press <span class="btn">Load</span>.</li>
     <li>A device that was reloaded or restarted comes back to the games it had loaded.</li>
   </ol>
@@ -398,10 +400,10 @@
     a link or a printed code, open that instead — it sets the tournament for you.</p>
     <ul>
       <li><strong>Scoreboard</strong> — the games being scored right now: both names, the score, the
-        court, and how many shoes and ringers each side has. It updates itself every 5 seconds;
+        court, and how many shoes and ringers each side has. It updates itself every 45 seconds;
         there is nothing to refresh.</li>
       <li><strong>Leaderboard</strong> — your class: place, won, lost and ringer percentage,
-        refreshed every minute.</li>
+        read when you open the page, and after each approved game when live refresh is on.</li>
     </ul>
     <p>Ringers are counted from the calls on the sheet, not by the app.
     <strong>If something looks wrong, say so before the game is approved</strong> — once a game is
@@ -424,7 +426,7 @@
         call, so each score is a deliberate tap. One device on the table records both sides the
         same way.</li>
       <li>A device each? You score your own calls and your opponent scores theirs: every panel
-        re-reads the game every 5 seconds, so the two sheets stay together without either of you
+        re-reads the game every 90 seconds, so the two sheets stay together without either of you
         reloading.</li>
       <li>Pressed the wrong call? <span class="btn">Undo Last Score</span> for the last one; for an
         earlier one, tap your name, tap that row of the scoresheet, then the correct call.</li>

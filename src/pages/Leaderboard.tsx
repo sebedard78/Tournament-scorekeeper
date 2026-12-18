@@ -2,13 +2,16 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { leaderBoard } from "../lib/eshoe";
 import { parseLeaderBoard, type LeaderClass } from "../lib/leaderboard";
+import { connectRealtime, type RealtimeStatus } from "../lib/realtime";
 import { isConfigured, loadSettings } from "../lib/settings";
 
-/** Long on purpose: every read is a call through the eShoe proxy. */
-const REFRESH_MS = 45_000;
+/** Wait a moment after approve so eShoe's standings have caught up. */
+const PING_DELAY_MS = 2_000;
 
 const message = (failure: unknown) =>
   failure instanceof Error ? failure.message : String(failure);
+
+const roomFor = (eventId: string) => `ringer:event:${eventId}`;
 
 /** Event standings, one section per class, as eShoe's own page prints them. */
 export default function Leaderboard() {
@@ -19,19 +22,14 @@ export default function Leaderboard() {
   const [error, setError] = useState<string | null>(null);
   const [updatedAt, setUpdatedAt] = useState<Date | null>(null);
   const [loading, setLoading] = useState(false);
+  const [live, setLive] = useState<RealtimeStatus>("connecting");
+  const [round, setRound] = useState(0);
 
   useEffect(() => {
     if (!configured) return;
     let stopped = false;
     let running = false;
-    let timer: ReturnType<typeof setTimeout> | undefined;
     const controller = new AbortController();
-
-    const schedule = () => {
-      if (stopped || document.visibilityState !== "visible") return;
-      if (timer) clearTimeout(timer);
-      timer = setTimeout(tick, REFRESH_MS);
-    };
 
     const tick = async () => {
       if (stopped || running) return;
@@ -47,10 +45,7 @@ export default function Leaderboard() {
         if (!stopped) setError(message(failure));
       } finally {
         running = false;
-        if (!stopped) {
-          setLoading(false);
-          schedule();
-        }
+        if (!stopped) setLoading(false);
       }
     };
 
@@ -58,10 +53,6 @@ export default function Leaderboard() {
     // call. The page reads again as soon as it is back in front.
     const onVisible = () => {
       if (stopped) return;
-      if (timer) {
-        clearTimeout(timer);
-        timer = undefined;
-      }
       if (document.visibilityState === "visible") void tick();
     };
     document.addEventListener("visibilitychange", onVisible);
@@ -70,8 +61,39 @@ export default function Leaderboard() {
     return () => {
       stopped = true;
       controller.abort();
-      if (timer) clearTimeout(timer);
       document.removeEventListener("visibilitychange", onVisible);
+    };
+    // `round` changes after a live ping: the effect restarts and reads again.
+  }, [configured, settings.eventId, round]);
+
+  // The live ping. A scoring device sends "refresh" after a game is approved;
+  // the leaderboard reads eShoe again about two seconds later. If the browser
+  // is not signed in with Freebuff, the ticket route refuses it and the
+  // standings stay as they were when the page last opened.
+  useEffect(() => {
+    if (!configured) return;
+    const eventId = settings.eventId.trim();
+    if (!/^\d+$/.test(eventId)) return;
+
+    let pingTimer: ReturnType<typeof setTimeout> | undefined;
+    const connection = connectRealtime({
+      room: roomFor(eventId),
+      onStatus: setLive,
+      onMessage(message) {
+        if (message.type !== "broadcast" || message.event !== "refresh") return;
+        if (pingTimer) clearTimeout(pingTimer);
+        pingTimer = setTimeout(() => {
+          pingTimer = undefined;
+          if (document.visibilityState === "visible") {
+            setRound((current) => current + 1);
+          }
+        }, PING_DELAY_MS);
+      },
+    });
+
+    return () => {
+      if (pingTimer) clearTimeout(pingTimer);
+      connection.close();
     };
   }, [configured, settings.eventId]);
 
@@ -93,6 +115,15 @@ export default function Leaderboard() {
         <span className="leaderboard-meta">
           {loading && !updatedAt ? "Loading…" : null}
           {updatedAt ? `Updated ${updatedAt.toLocaleTimeString()}` : null}
+          {live === "connected" ? <span className="leaderboard-live"> · Live</span> : null}
+          {live === "unauthorized" ? (
+            <>
+              {" · "}
+              <a href="/auth/freebuff/signin?returnTo=%2Fleaderboard">
+                Sign in with Freebuff for live refresh
+              </a>
+            </>
+          ) : null}
         </span>
       </div>
 

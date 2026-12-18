@@ -65,10 +65,11 @@ body {
   text-transform: uppercase;
 }
 
-/* NHPA's shield in the top left corner, in place of the app name. Its paper
-   white is cut away in the icon script, so it sits straight on the bar. */
+/* The Tournament Scorekeeper logo in the top left corner, in place of the app
+   name. Its paper white is cut away in the icon script, so it sits straight
+   on the bar. */
 .app-logo {
-  height: 2.25rem;
+  height: 2.9rem;
   width: auto;
   align-self: center;
 }
@@ -2239,7 +2240,7 @@ select:focus {
 }
 
 .qr-logo {
-  height: 2.4rem;
+  height: 2.9rem;
   width: auto;
 }
 
@@ -2813,7 +2814,7 @@ select:focus {
 }
 
 /* Printed only: the app bar is dropped from paper, so the sheet carries the
-   association's badge itself. */
+   Tournament Scorekeeper logo itself. */
 .help-logo {
   display: none;
 }
@@ -2948,7 +2949,7 @@ select:focus {
 
   .help-logo {
     display: block;
-    width: 0.85in;
+    width: 1.3in;
     height: auto;
     margin-bottom: 0.12in;
   }

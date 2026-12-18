@@ -11,7 +11,7 @@
  * network and the cache is only the fallback. That also keeps a deployed fix
  * from being pinned behind an old cache.
  */
-const VERSION = "ringer-v2";
+const VERSION = "ringer-v4";
 const SHELL = ["/", "/index.html", "/manifest.webmanifest"];
 const NEVER = ["/eshoe-api", "/eshoe-web", "/api/"];
 

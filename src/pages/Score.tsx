@@ -44,10 +44,11 @@ const message = (failure: unknown) =>
  * Two scorekeepers can work the same game from different devices, and eShoe
  * never pushes, so the panel reads the game again on a timer. Long on purpose:
  * every re-read costs a call through the eShoe proxy, and a tournament day has
- * many devices on the same page. A hidden tab does not re-read at all; it
- * reads straight away when it comes back to the front.
+ * many devices on the same page. An approved game is not re-read again; the
+ * panel waits for the next game to load. A hidden tab does not re-read at
+ * all; it reads straight away when it comes back to the front.
  */
-const REFRESH_MS = 45_000;
+const REFRESH_MS = 90_000;
 
 /** eShoe's ringer percentage: ringers pitched over shoes pitched. */
 const ringPercent = (ringers: number, shoes: number) =>
@@ -443,9 +444,10 @@ function GamePanel({
   // catches up, and it never runs while a call of our own is in flight.
   const pollGameId = pair?.gameId ?? null;
   const pollGUID = pair?.gameGUID ?? "";
+  const pollApproved = pair?.approved === true;
 
   useEffect(() => {
-    if (pollGameId === null || !pollGUID || busy || loading) return;
+    if (pollGameId === null || !pollGUID || pollApproved || busy || loading) return;
 
     let stopped = false;
     let running = false;
@@ -473,7 +475,7 @@ function GamePanel({
             : game,
         );
       } catch {
-        // Not worth a message — the next read is 45 seconds away.
+        // Not worth a message — the next read is 90 seconds away.
       } finally {
         running = false;
         schedule();
@@ -500,7 +502,7 @@ function GamePanel({
       if (timer) clearTimeout(timer);
       document.removeEventListener("visibilitychange", onVisible);
     };
-  }, [pollGameId, pollGUID, busy, loading]);
+  }, [pollGameId, pollGUID, pollApproved, busy, loading]);
 
   const press = async (calledScore: number) => {
     if (!pair || !target || busy || pair.approved || gameOverRef.current) return;

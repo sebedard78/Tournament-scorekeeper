@@ -14,9 +14,9 @@ export default function Help() {
       <div className="help-inner">
         <header className="help-head">
           <div>
-            {/* The app bar carries the badge on screen; a printed sheet has no
+            {/* The app bar carries the logo on screen; a printed sheet has no
                 app bar, so the page brings its own. */}
-            <img className="help-logo" src="/nhpa-logo.png" alt="" />
+            <img className="help-logo" src="/tournament-logo.png" alt="" />
             <h1 className="help-title">Directions</h1>
             <p className="help-sub">
               Ringer replaces the eShoe scorekeeper. Every call goes to eShoe, so
@@ -41,8 +41,7 @@ export default function Help() {
         <p>
           Set up the tournament → set the PIN → print the code → scan it on each
           device → <span className="help-key">Load</span> a game → tap player, tap
-          call → Approve when the game ends → board on the wall, leaderboard at the
-          desk.
+          call → Approve when the game ends → next game.
         </p>
 
         <div className="help-part">
@@ -272,10 +271,11 @@ export default function Help() {
           <h4>Two devices on the same game</h4>
           <p>
             Both stay current. A panel re-reads its game every{" "}
-            <strong>45 seconds</strong> while the screen is in front, and immediately
+            <strong>90 seconds</strong> while the screen is in front, and immediately
             when you come back to the screen after the phone has been asleep or the
-            tab was hidden. You never reload to see the other scorekeeper's call.
-            It is also how two players share a court with no scorekeeper.
+            tab was hidden. Re-reads stop once the game is approved. You never reload
+            to see the other scorekeeper's call. It is also how two players share a
+            court with no scorekeeper.
           </p>
 
           <h4>Fixing a wrong call</h4>
@@ -362,12 +362,18 @@ export default function Help() {
 
           <h3>8. The leaderboard</h3>
           <p>
-            <Link to="/leaderboard">Leaderboard</Link>: standings for each class —
-            place, player or team, state, won, lost, ringer % — with your sponsor logo
-            under the heading. It refreshes every 45 seconds while the screen is in
-            front. “No standings have been
-            posted” means eShoe has nothing for the event yet: no approved games, or
-            the results are not posted there.
+            The <Link to="/leaderboard">Leaderboard</Link> shows standings for each
+            class — place, player or team, state, won, lost, ringer % — with your
+            sponsor logo under the heading. It reads eShoe when you open it and when
+            you come back to it.
+          </p>
+          <p>
+            When a game is approved, the scoring device sends a short ping and the
+            leaderboard reads eShoe again about 2 seconds later. For the ping, sign
+            in with Freebuff on the computer that shows the leaderboard. Without
+            sign-in, reload the page or come back to it to see new standings. “No
+            standings have been posted” means eShoe has nothing for the event yet: no
+            approved games, or the results are not posted there.
           </p>
 
           <h3>9. Order of operations on the day</h3>
@@ -382,7 +388,10 @@ export default function Help() {
               Score; <span className="help-key">Approve</span> each game when it is
               over.
             </li>
-            <li>Leaderboard near the desk.</li>
+            <li>
+              Leaderboard near the desk; sign in with Freebuff there for live
+              refresh after each approved game.
+            </li>
             <li>
               Next game: choose it in the <strong>Game</strong> picker and press{" "}
               <span className="help-key">Load</span>.
@@ -465,7 +474,8 @@ export default function Help() {
             </li>
             <li>
               <strong>Leaderboard</strong> — your class: place, won, lost and ringer
-              percentage, refreshed every 45 seconds.
+              percentage, read when you open the page and after each approved game
+              when live refresh is on.
             </li>
           </ul>
           <p>
@@ -504,7 +514,7 @@ export default function Help() {
             </li>
             <li>
               A device each? You score your own calls and your opponent scores
-              theirs: every panel re-reads the game every 45 seconds, so the two
+              theirs: every panel re-reads the game every 90 seconds, so the two
               sheets stay together without either of you reloading.
             </li>
             <li>
@@ -588,7 +598,7 @@ export default function Help() {
               <tr>
                 <td>Can two people score the same game?</td>
                 <td>
-                  Yes. Both panels re-read the game every 45 seconds. Agree between
+                  Yes. Both panels re-read the game every 90 seconds. Agree between
                   you who approves it.
                 </td>
               </tr>
