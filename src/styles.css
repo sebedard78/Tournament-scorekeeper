@@ -886,11 +886,15 @@ select:focus {
 /* ---- leaderboard ---- */
 
 .leaderboard {
+  display: flex;
   height: 100%;
-  overflow-y: auto;
-  max-width: 46rem;
-  margin: 0 auto;
+  min-height: 0;
+  max-width: none;
+  margin: 0;
+  flex-direction: column;
+  gap: 0.5rem;
   padding-right: 0.25rem;
+  overflow: hidden;
 }
 
 .leaderboard-head {
@@ -904,11 +908,11 @@ select:focus {
 
 .leaderboard-head h2 {
   margin: 0;
-  font-size: 0.95rem;
+  font-size: 1.45rem;
 }
 
 .leaderboard-meta {
-  font-size: 0.7rem;
+  font-size: 0.95rem;
   color: var(--muted);
 }
 
@@ -920,28 +924,28 @@ select:focus {
 
 .class-block h3 {
   margin: 0;
-  padding: 0.3rem 0.6rem;
+  padding: 0.45rem 0.65rem;
   border-bottom: 1px solid var(--line-soft);
   background: #f1f5f9;
-  font-size: 0.78rem;
+  font-size: 1.15rem;
 }
 
 .leaderboard-table {
   width: 100%;
   border-collapse: collapse;
-  font-size: 0.78rem;
+  font-size: 1.1rem;
   font-variant-numeric: tabular-nums;
 }
 
 .leaderboard-table th,
 .leaderboard-table td {
-  padding: 0.2rem 0.5rem;
+  padding: 0.4rem 0.65rem;
   border-bottom: 1px solid var(--line-soft);
   text-align: left;
 }
 
 .leaderboard-table th {
-  font-size: 0.66rem;
+  font-size: 0.82rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--muted);
@@ -2591,7 +2595,7 @@ select:focus {
 }
 
 .sponsor-caption {
-  font-size: 0.62rem;
+  font-size: 0.78rem;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: var(--muted);
@@ -2662,25 +2666,88 @@ select:focus {
   text-align: center;
 }
 
-/* ---- the leaderboard, tiled ---- */
+/* ---- the leaderboard, tiled and scrolled ---- */
 
-/* A whole event should be readable at once, so the classes sit side by side
-   rather than in one long column: on a landscape screen the width is the space
-   that is going spare, and the scroll is what should go. */
-.leaderboard {
-  display: grid;
-  width: 100%;
-  max-width: none;
-  margin: 0;
-  grid-template-columns: minmax(0, 1fr);
-  align-content: start;
-  gap: 0.5rem 0.8rem;
-  padding-right: 0.25rem;
+/* The classes sit side by side. Their count is chosen from the measured table
+   widths, so names stay on one line: 1, 2 or 3 classes across. When the
+   classes are taller than the screen, the board scrolls on its own like the
+   Windows scorekeeper's marquee, so a TV needs no one to scroll it. */
+.leaderboard-viewport {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
 }
 
-.leaderboard-head,
-.leaderboard-sponsor {
-  grid-column: 1 / -1;
+.leaderboard-track {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+/* The second copy of the classes makes the loop seamless. */
+.leaderboard-track.is-scrolling {
+  animation: leaderboard-marquee var(--leaderboard-duration, 30s) linear infinite;
+  will-change: transform;
+}
+
+@keyframes leaderboard-marquee {
+  from {
+    transform: translateY(0);
+  }
+
+  to {
+    transform: translateY(calc(-1 * var(--leaderboard-shift, 0px)));
+  }
+}
+
+/* On a computer the pointer pauses the scroll so a class can be read. */
+@media (hover: hover) {
+  .leaderboard-viewport:hover .leaderboard-track.is-scrolling {
+    animation-play-state: paused;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .leaderboard-viewport {
+    overflow-y: auto;
+  }
+
+  .leaderboard-track.is-scrolling {
+    animation: none;
+  }
+
+  .leaderboard-copy {
+    display: none;
+  }
+}
+
+.leaderboard-page {
+  display: grid;
+  grid-template-columns: repeat(var(--leaderboard-cols, 1), minmax(0, 1fr));
+  align-content: start;
+  align-items: start;
+  gap: 0.5rem 0.8rem;
+}
+
+/* Hidden copies of the tables, measured to choose the column count. */
+.leaderboard-measure {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  visibility: hidden;
+  pointer-events: none;
+  width: max-content;
+}
+
+.leaderboard-measure table {
+  width: max-content;
+}
+
+.leaderboard-measure .leaderboard-table th,
+.leaderboard-measure .leaderboard-table td,
+.leaderboard-measure .leaderboard-table td:nth-child(2) {
+  white-space: nowrap;
+  overflow-wrap: normal;
 }
 
 .class-block {
@@ -2688,76 +2755,54 @@ select:focus {
 }
 
 @media (min-width: 760px), (orientation: landscape) {
-  /* Tiles wide enough for a name to be read, tiled across the width. */
-  .leaderboard {
-    grid-template-columns: repeat(auto-fit, minmax(20rem, 1fr));
-    align-items: start;
-  }
-
   .class-block h3 {
-    padding: 0.16rem 0.5rem;
-    font-size: 0.72rem;
+    padding: 0.4rem 0.6rem;
+    font-size: 1.2rem;
   }
 
   .leaderboard-table {
-    table-layout: fixed;
-    font-size: 0.72rem;
+    font-size: 1.15rem;
   }
 
   .leaderboard-table th,
   .leaderboard-table td {
-    padding: 0.1rem 0.35rem;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    padding: 0.34rem 0.55rem;
   }
 
   .leaderboard-table th {
-    font-size: 0.6rem;
+    font-size: 0.82rem;
     letter-spacing: 0;
+    white-space: nowrap;
   }
 
-  /* A fixed table reads its widths off the heading row, so the figures are
-     pinned there and the player's name takes everything left over. */
-  .leaderboard-table th:nth-child(1) {
-    width: 1.8rem;
-  }
-
-  .leaderboard-table th:nth-child(3) {
-    width: 2rem;
-  }
-
-  .leaderboard-table th:nth-child(4),
-  .leaderboard-table th:nth-child(5) {
-    width: 2.6rem;
-  }
-
-  .leaderboard-table th:nth-child(6) {
-    width: 3.1rem;
+  /* A long name wraps instead of being cut to a few letters. */
+  .leaderboard-table td:nth-child(2) {
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
 
   .leaderboard-head {
-    padding-bottom: 0.25rem;
+    padding-bottom: 0.35rem;
   }
 
   .leaderboard-head h2 {
-    font-size: 0.88rem;
+    font-size: 1.45rem;
   }
 }
 
 /* A short landscape window has no room for gaps either. */
 @media (orientation: landscape) and (max-height: 700px) {
-  .leaderboard {
+  .leaderboard-page {
     gap: 0.3rem 0.45rem;
   }
 
   .leaderboard-table {
-    font-size: 0.7rem;
+    font-size: 1.1rem;
   }
 
   .leaderboard-table th,
   .leaderboard-table td {
-    padding: 0.06rem 0.3rem;
+    padding: 0.25rem 0.5rem;
   }
 }
 

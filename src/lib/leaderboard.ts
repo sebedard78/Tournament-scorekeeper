@@ -49,6 +49,22 @@ const CLASS_HEADER = /^([A-Za-z][A-Za-z0-9-]*)\s{2,}(\S.*)$/;
 const STANDING_ROW =
   /^(\d+)\.\s+(.+?)\s{2,}(?:([A-Za-z]{2})\s+)?(-?[\d.]+)\s+(-?[\d.]+)\s+(-?[\d.]+)\s*$/;
 
+/**
+ * A short form for a narrow column: first initial and last name, so
+ * "Joe Rossi" becomes "J. Rossi". A doubles team keeps its "&" or "/" and
+ * shortens each name on its own. A one-word name stays as it is.
+ */
+export function abbreviatePlayer(player: string): string {
+  return player
+    .split(/(\s*[&/]\s*)/)
+    .map((part) => {
+      const words = part.trim().split(/\s+/).filter(Boolean);
+      if (words.length < 2 || /^[&/]$/.test(words[0])) return part;
+      return `${words[0][0].toUpperCase()}. ${words[words.length - 1]}`;
+    })
+    .join("");
+}
+
 export function parseLeaderBoard(html: string): LeaderClass[] {
   const classes: LeaderClass[] = [];
 
