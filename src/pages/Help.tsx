@@ -98,12 +98,6 @@ export default function Help() {
               </tr>
               <tr>
                 <td>
-                  <strong>Sponsor logo</strong>
-                </td>
-                <td>Optional, drawn on the leaderboard. Resized automatically.</td>
-              </tr>
-              <tr>
-                <td>
                   <strong>Mode</strong>
                 </td>
                 <td>How the wall scoreboard is turned — see step 4.</td>
@@ -359,30 +353,15 @@ export default function Help() {
             </li>
           </ul>
 
-          <h3>8. The leaderboard</h3>
           <p>
-            The <Link to="/leaderboard">Leaderboard</Link> shows standings for each
-            class — place, player or team, state, won, lost, ringer % — with your
-            sponsor logo under the heading. It reads eShoe when you open it and when
-            you come back to it.
-          </p>
-          <p>
-            The classes sit side by side. The screen shows one, two or three classes
-            across, as many as fit without squeezing the names. When the classes are
-            taller than the screen, the board scrolls slowly on its own, like a
-            marquee, so a TV needs no one to scroll it. If a name still does not fit,
-            it shows as the first initial and last name (J. Rossi).
-          </p>
-          <p>
-            When a game is approved, the scoring device sends a short ping and the
-            leaderboard reads eShoe again about 2 seconds later. For the ping, sign
-            in with Freebuff on the computer that shows the leaderboard. Without
-            sign-in, reload the page or come back to it to see new standings. “No
-            standings have been posted” means eShoe has nothing for the event yet: no
-            approved games, or the results are not posted there.
+            The leaderboard is in <strong>Tournament Desk</strong>: open the
+            tournament there, then the <strong>Leaderboard</strong> tab. Use{" "}
+            <strong>Pop Out</strong> to put it on a second screen. Sign in with
+            Freebuff on that computer for live refresh after each approved
+            game.
           </p>
 
-          <h3>9. Order of operations on the day</h3>
+          <h3>8. Order of operations on the day</h3>
           <ol>
             <li>Set up the tournament, set the PIN, print the code.</li>
             <li>Hand out devices; each one scans the code once.</li>
@@ -395,8 +374,9 @@ export default function Help() {
               over.
             </li>
             <li>
-              Leaderboard near the desk; sign in with Freebuff there for live
-              refresh after each approved game.
+              Leaderboard: open the tournament in <strong>Tournament Desk</strong>,
+              then its <strong>Leaderboard</strong> tab. Sign in with Freebuff
+              there for live refresh after each approved game.
             </li>
             <li>
               Next game: choose it in the <strong>Game</strong> picker and press{" "}
@@ -408,7 +388,7 @@ export default function Help() {
             </li>
           </ol>
 
-          <h3>10. If something looks wrong</h3>
+          <h3>9. If something looks wrong</h3>
           <table className="help-table">
             <thead>
               <tr>
@@ -479,9 +459,8 @@ export default function Help() {
               <strong>Scoreboard</strong> — off for now.
             </li>
             <li>
-              <strong>Leaderboard</strong> — your class: place, won, lost and ringer
-              percentage, read when you open the page and after each approved game
-              when live refresh is on.
+              <strong>Leaderboard</strong> — in <strong>Tournament Desk</strong>, on
+              the tournament's Leaderboard tab.
             </li>
           </ul>
           <p>

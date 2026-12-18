@@ -8,7 +8,6 @@ import {
   type ScoringMethod,
 } from "../lib/eshoe";
 import { PIN_PATTERN, hashPin, pinMatches } from "../lib/lock";
-import { readLogo } from "../lib/sponsor";
 import {
   DEFAULT_CLASS_RULE,
   DEFAULT_SETTINGS,
@@ -39,7 +38,6 @@ export default function Setup() {
   const [scoring, setScoring] = useState<ScoringMethod | null>(null);
   const [checking, setChecking] = useState(false);
   const [saved, setSaved] = useState(false);
-  const [logoProblem, setLogoProblem] = useState<string | null>(null);
   const [pinDraft, setPinDraft] = useState("");
   const [unlocking, setUnlocking] = useState(false);
   const [unlockProblem, setUnlockProblem] = useState<string | null>(null);
@@ -122,18 +120,6 @@ export default function Setup() {
       },
     }));
     setSaved(false);
-  };
-
-  // The logo is shrunk to a leaderboard-sized image before it is kept, so a
-  // photograph out of a camera roll cannot fill the settings key.
-  const pickLogo = async (file: File | null | undefined) => {
-    if (!file) return;
-    setLogoProblem(null);
-    try {
-      update({ sponsorLogo: await readLogo(file) });
-    } catch (failure) {
-      setLogoProblem(failure instanceof Error ? failure.message : String(failure));
-    }
   };
 
   const setPin = async () => {
@@ -402,43 +388,6 @@ export default function Setup() {
               onChange={(event) => update({ scorekeeper: event.target.value })}
               placeholder="Your name, shown on the display"
             />
-          </div>
-        </div>
-
-        <div className="field-row">
-          <label htmlFor="sponsorLogo">Sponsor logo</label>
-          <div className="field-control">
-            <input
-              id="sponsorLogo"
-              type="file"
-              accept="image/*"
-              className="input-file"
-              onChange={(event) => {
-                void pickLogo(event.target.files?.[0]);
-                // The same file can be chosen again after a change on disk.
-                event.target.value = "";
-              }}
-            />
-            {settings.sponsorLogo ? (
-              <>
-                <img
-                  className="sponsor-preview"
-                  src={settings.sponsorLogo}
-                  alt="Sponsor logo as it will appear on the leaderboard"
-                />
-                <button
-                  type="button"
-                  className="button"
-                  onClick={() => update({ sponsorLogo: "" })}
-                >
-                  Remove
-                </button>
-              </>
-            ) : null}
-            <span className="hint">
-              {logoProblem ??
-                "Drawn on the leaderboard, under the event heading. It is kept on this device with the rest of the setup."}
-            </span>
           </div>
         </div>
 

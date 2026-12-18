@@ -4,14 +4,13 @@ import { BrowserRouter, Link, Route, Routes } from "react-router-dom";
 import { Shell } from "./components/Shell";
 import Setup from "./pages/Setup";
 import Score from "./pages/Score";
-import Leaderboard from "./pages/Leaderboard";
 import Display from "./pages/Display";
 import NextUp from "./pages/NextUp";
 import Practice from "./pages/Practice";
 import Share from "./pages/Share";
 import Help from "./pages/Help";
 import { applyLinkFromAddress } from "./lib/share";
-import { BOARD_DISPLAY_ENABLED, LEADERBOARD_ENABLED } from "./lib/settings";
+import { BOARD_DISPLAY_ENABLED } from "./lib/settings";
 import "./styles.css";
 
 // The offline shell. Scores always come live from eShoe; this only keeps the
@@ -28,18 +27,6 @@ if (import.meta.env.PROD && "serviceWorker" in navigator) {
 // camera — is applied before the first screen is drawn, and taken back out of
 // the address bar so the token is not left in the history.
 applyLinkFromAddress();
-
-/** Shown in place of the leaderboard while the leaderboard is off. */
-function LeaderboardOff() {
-  return (
-    <div className="notice">
-      <p>The leaderboard is off for now.</p>
-      <Link className="button" to="/score">
-        Score Entry
-      </Link>
-    </div>
-  );
-}
 
 /** Shown in place of a wall board while board display is off. */
 function BoardOff() {
@@ -60,10 +47,6 @@ createRoot(document.getElementById("root")!).render(
         <Routes>
           <Route path="/" element={<Setup />} />
           <Route path="/score" element={<Score />} />
-          <Route
-            path="/leaderboard"
-            element={LEADERBOARD_ENABLED ? <Leaderboard /> : <LeaderboardOff />}
-          />
           <Route
             path="/games/next"
             element={BOARD_DISPLAY_ENABLED ? <NextUp /> : <BoardOff />}

@@ -19,8 +19,6 @@ export type RingerSettings = {
   fontSize: string;
   /** How many games are scored at once: "1" to "4". */
   panels: string;
-  /** A sponsor's logo as a data URL, drawn on the leaderboard. */
-  sponsorLogo: string;
   /** Hash of the setup PIN that guards this tournament. */
   lockHash: string;
   /** Set on a device that joined from a code carrying a PIN: Setup needs it. */
@@ -70,12 +68,6 @@ const KEY = "ringer.setup.v1";
  */
 export const BOARD_DISPLAY_ENABLED = false;
 
-/**
- * The leaderboard is on. It reads eShoe when it opens and at once after
- * an approved game when live refresh is connected.
- */
-export const LEADERBOARD_ENABLED = true;
-
 export const DEFAULT_SETTINGS: RingerSettings = {
   eventId: "",
   token: "",
@@ -84,7 +76,6 @@ export const DEFAULT_SETTINGS: RingerSettings = {
   panelSize: "60",
   fontSize: "30",
   panels: "2",
-  sponsorLogo: "",
   lockHash: "",
   locked: false,
   classRules: {},

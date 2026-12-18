@@ -1,7 +1,6 @@
 import { NavLink, useLocation } from "react-router-dom";
 import {
   BOARD_DISPLAY_ENABLED,
-  LEADERBOARD_ENABLED,
   loadSettings,
   isConfigured,
 } from "../lib/settings";
@@ -9,7 +8,6 @@ import {
 const LINKS = [
   { to: "/score", label: "Score Entry" },
   ...(BOARD_DISPLAY_ENABLED ? [{ to: "/display", label: "Scoreboard" }] : []),
-  ...(LEADERBOARD_ENABLED ? [{ to: "/leaderboard", label: "Leaderboard" }] : []),
   { to: "/practice", label: "Practice" },
 ];
 

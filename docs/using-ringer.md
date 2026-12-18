@@ -29,7 +29,6 @@ Open the address. You land on **System Setup**.
 | **Token** | The event's API token. |
 | **Setup PIN** | 4–8 digits — see step 3. |
 | **Scorekeeper** | Your name, kept with this device's setup. |
-| **Sponsor logo** | Optional; drawn on the leaderboard. Any image, resized automatically. |
 | **Mode** | How the wall scoreboard is turned — see step 4. |
 | **Games Being Scored** | One, Two, Three or Four panels on Score Entry. Two is the normal. |
 | **Score Panel Size** | 20–80. 60 is the Windows split; 40 gives every row the same height. |
@@ -112,27 +111,19 @@ Press **Scoreboard** on a panel, or the **Scoreboard** tab. It shows the games l
 - **Pop Out** gives it its own window for a second screen.
 - *Updated hh:mm:ss* is the last successful read; *Reconnecting* means eShoe is not answering and it is still trying.
 
-## 8. The leaderboard
+The leaderboard is in **Tournament Desk**: open the tournament there, then the **Leaderboard** tab. Use **Pop Out** to put it on a second screen. Sign in with Freebuff on that computer for live refresh after each approved game.
 
-**Leaderboard** tab: standings for each class — place, player or team, state, won, lost, ringer % — with your sponsor logo under the heading. It reads eShoe when you open it and when you come back to it.
-
-The classes sit side by side. The screen shows one, two or three classes across, as many as fit without squeezing the names. When the classes are taller than the screen, the board scrolls slowly on its own, like a marquee, so a TV needs no one to scroll it. If a name still does not fit, it shows as the first initial and last name (J. Rossi).
-
-When a game is approved, the scoring device sends a short ping and the leaderboard reads eShoe again about 2 seconds later. For the ping, sign in with Freebuff on the computer that shows the leaderboard. Without sign-in, reload the page or come back to it to see new standings.
-
-“No standings have been posted” means eShoe has nothing for the event yet: no approved games, or the results have not been posted there.
-
-## 9. Order of operations on the day
+## 8. Order of operations on the day
 
 1. Set up the tournament, set the PIN, print the code.
 2. Hand out devices; each one scans the code once.
 3. Per court: class, court, game, **Load**.
 4. Score; **Approve** each game when it is over.
-5. Leaderboard on a screen near the desk; sign in with Freebuff there for live refresh after each approved game.
+5. Leaderboard: open the tournament in **Tournament Desk**, then its **Leaderboard** tab. Sign in with Freebuff there for live refresh after each approved game.
 6. Next game: choose it in the **Game** picker and press **Load**.
 7. A device that was reloaded or restarted comes back to the games it had loaded.
 
-## 10. If something looks wrong
+## 9. If something looks wrong
 
 | What you see | What it means |
 | --- | --- |
@@ -155,7 +146,7 @@ You do not need Ringer to play, but where there is no spare scorekeeper your pho
 Open **https://eshoe-scoring-app.freebuff.page** on your phone. (If the director hands you a link or a printed code, open that instead — it sets the tournament for you.)
 
 - **Scoreboard** — the games being scored right now: both names, the score, the court, and how many shoes and ringers each side has. It updates itself every 45 seconds; there is nothing to refresh.
-- **Leaderboard** — your class: place, won, lost, and ringer percentage, read when you open the page, and after each approved game when live refresh is on.
+- **Leaderboard** — in **Tournament Desk**, on the tournament's Leaderboard tab.
 
 Ringers are counted from the calls on the sheet, not by the app. **If something looks wrong, say so before the game is approved** — once a game is approved in eShoe it cannot be un-approved.
 

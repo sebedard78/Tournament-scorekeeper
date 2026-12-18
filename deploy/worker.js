@@ -7,8 +7,9 @@
  * app, served from the ASSETS binding (with SPA fallback for routes).
  *
  * Approving a game also sends a short "refresh" ping to the event's realtime
- * room, so the leaderboard can read eShoe again straight away. The leaderboard
- * asks for its realtime ticket through a signed-in Freebuff session.
+ * room and to Tournament Desk, which shows the leaderboard. The desk's
+ * leaderboard asks for its realtime ticket through a signed-in Freebuff
+ * session.
  */
 
 import { createFreebuffAuth, isSameOriginRequest } from "@freebuff/auth";
@@ -17,6 +18,35 @@ import { createRealtimeTicket, publishRealtime } from "../freebuff-realtime/serv
 const API_UPSTREAM = "https://nhpa-eshoe.com/api/";
 const WEB_UPSTREAM = "https://www.nhpa-eshoe.com/";
 const ROOM_PATTERN = /^ringer:event:\d+$/;
+
+// Tournament Desk that shows the leaderboard for each Ringer address.
+const DESK_ORIGINS = {
+  "https://eshoe-scoring-app.freebuff.page":
+    "https://nhpa-tournament-desk-xm8tg3.freebuff.site",
+  "https://site-7a5b3cbebd2647c1a77c8014e035e4a9.freebuff.page":
+    "https://nhpa-tournament-desk-xm8tg3-preview.freebuff.site",
+};
+
+function deskOriginFor(env) {
+  if (env.DESK_ORIGIN) return env.DESK_ORIGIN;
+  return (env.APP_ORIGIN && DESK_ORIGINS[env.APP_ORIGIN]) || "";
+}
+
+/** Tell Tournament Desk to refresh its leaderboard. A miss is not a failure. */
+async function pingDesk(env, eventId) {
+  const origin = deskOriginFor(env);
+  if (!origin) return;
+  try {
+    await fetch(origin + "/api/realtime/ping", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ eventId }),
+      signal: AbortSignal.timeout(4000),
+    });
+  } catch {
+    // The approve succeeded in eShoe; a missed ping is not a failure.
+  }
+}
 
 let authInstance;
 let wrapped;
@@ -102,16 +132,19 @@ async function handle(request, env, auth) {
       const eventId = (request.headers.get("x-ringer-event") ?? "").trim();
       const response = await forward(request, upstream, ["x-ringer-event"]);
 
-      if (response.ok && /^\d+$/.test(eventId) && env.REALTIME) {
+      if (response.ok && /^\d+$/.test(eventId)) {
         try {
-          await publishRealtime(env, {
-            room: `ringer:event:${eventId}`,
-            event: "refresh",
-            data: { at: Date.now() },
-          });
+          if (env.REALTIME) {
+            await publishRealtime(env, {
+              room: `ringer:event:${eventId}`,
+              event: "refresh",
+              data: { at: Date.now() },
+            });
+          }
         } catch {
           // The approve succeeded in eShoe; a missed ping is not a failure.
         }
+        await pingDesk(env, eventId);
       }
       return response;
     }

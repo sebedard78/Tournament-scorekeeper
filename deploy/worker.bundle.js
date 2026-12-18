@@ -1286,6 +1286,28 @@ async function publishRealtime(env, { room, event, data }) {
 var API_UPSTREAM = "https://nhpa-eshoe.com/api/";
 var WEB_UPSTREAM = "https://www.nhpa-eshoe.com/";
 var ROOM_PATTERN = /^ringer:event:\d+$/;
+var DESK_ORIGINS = {
+  "https://eshoe-scoring-app.freebuff.page": "https://nhpa-tournament-desk-xm8tg3.freebuff.site",
+  "https://site-7a5b3cbebd2647c1a77c8014e035e4a9.freebuff.page": "https://nhpa-tournament-desk-xm8tg3-preview.freebuff.site"
+};
+function deskOriginFor(env) {
+  if (env.DESK_ORIGIN)
+    return env.DESK_ORIGIN;
+  return env.APP_ORIGIN && DESK_ORIGINS[env.APP_ORIGIN] || "";
+}
+async function pingDesk(env, eventId) {
+  const origin = deskOriginFor(env);
+  if (!origin)
+    return;
+  try {
+    await fetch(origin + "/api/realtime/ping", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ eventId }),
+      signal: AbortSignal.timeout(4000)
+    });
+  } catch {}
+}
 var authInstance;
 var wrapped;
 function authFor(env) {
@@ -1354,14 +1376,17 @@ async function handle(request, env, auth) {
     if (url.pathname === "/eshoe-api/GameApprove/" || url.pathname === "/eshoe-api/GameApprove") {
       const eventId = (request.headers.get("x-ringer-event") ?? "").trim();
       const response2 = await forward(request, upstream, ["x-ringer-event"]);
-      if (response2.ok && /^\d+$/.test(eventId) && env.REALTIME) {
+      if (response2.ok && /^\d+$/.test(eventId)) {
         try {
-          await publishRealtime(env, {
-            room: `ringer:event:${eventId}`,
-            event: "refresh",
-            data: { at: Date.now() }
-          });
+          if (env.REALTIME) {
+            await publishRealtime(env, {
+              room: `ringer:event:${eventId}`,
+              event: "refresh",
+              data: { at: Date.now() }
+            });
+          }
         } catch {}
+        await pingDesk(env, eventId);
       }
       return response2;
     }
